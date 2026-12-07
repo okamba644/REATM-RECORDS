@@ -1,3 +1,33 @@
+<?php
+require_once __DIR__ . '/../inc/db.php';
+$pdo = reatm_db();
+$events = $pdo->query('SELECT * FROM events ORDER BY ordre, id')->fetchAll();
+
+function reatm_wa(string $message): string {
+  return 'https://wa.me/212651475341?text=' . rawurlencode($message);
+}
+
+function event_block(array $e): string {
+  $nom = htmlspecialchars($e['nom'], ENT_QUOTES, 'UTF-8');
+  $tagline = htmlspecialchars($e['tagline'], ENT_QUOTES, 'UTF-8');
+  $desc = htmlspecialchars($e['description'], ENT_QUOTES, 'UTF-8');
+  $etat = htmlspecialchars($e['etat'], ENT_QUOTES, 'UTF-8');
+  $boutonTexte = htmlspecialchars($e['bouton_texte'], ENT_QUOTES, 'UTF-8');
+  $photo = $e['photo'] ? htmlspecialchars('../' . $e['photo'], ENT_QUOTES, 'UTF-8') : '';
+
+  if (!empty($e['inscription_active'])) {
+    $cta = '<button type="button" class="btn btn-acc" data-open-register="' . (int)$e['id'] . '" data-event-nom="' . $nom . '">' . $boutonTexte . ' <i class="fas fa-arrow-right"></i></button>';
+  } else {
+    $waHref = htmlspecialchars(reatm_wa("Bonjour REATM Events, prévenez-moi dès que la date de {$e['nom']} est fixée."), ENT_QUOTES, 'UTF-8');
+    $cta = '<a class="btn btn-acc" href="' . $waHref . '" target="_blank" rel="noopener">' . $boutonTexte . ' <i class="fas fa-arrow-right"></i></a>';
+  }
+
+  return '<div class="ev-affiche"><figure class="aff-vue reveal"><img src="' . $photo . '" alt="' . $nom . '" loading="lazy" decoding="async"/></figure>'
+    . '<div class="aff-texte reveal" style="--d:90ms"><span class="tagline">' . $tagline . '</span><h3>' . $nom . '</h3><p>' . $desc . '</p>'
+    . '<p class="aff-etat"><span class="pt" aria-hidden="true"></span>' . $etat . '</p>'
+    . $cta . '</div></div>';
+}
+?>
 <!DOCTYPE html>
 <html data-theme="light" lang="fr">
 <head>
@@ -249,7 +279,7 @@
 <section class="sec ev-dark" id="internes">
 <div class="wrap">
 <div class="sec-head reveal"><span class="sec-num">01</span><div><span class="sec-sur">Prestations internes</span><h2 class="sec-title">Organisation &amp; mise en place des événements</h2><p class="sec-lead">Les rendez-vous que la maison porte elle-même : nous écrivons la programmation, nous montons la scène, nous accueillons le public.</p></div></div>
-<div class="ev-affiche"><figure class="aff-vue reveal"><img src="../assets/ev-worship-night.webp" alt="Worship Night" loading="lazy" decoding="async"/></figure><div class="aff-texte reveal" style="--d:90ms"><span class="tagline">REATM RECORDS présente</span><h3>Worship Night</h3><p>Une soirée de louange portée par la maison, pensée pour rassembler.</p><p class="aff-etat"><span class="pt" aria-hidden="true"></span>Coming soon : date, lieu et programme à venir.</p><a class="btn btn-acc" href="https://wa.me/212651475341?text=Bonjour%20REATM%20Events%2C%20pr%C3%A9venez-moi%20d%C3%A8s%20que%20la%20date%20de%20Worship%20Night%20est%20fix%C3%A9e." target="_blank" rel="noopener">Être prévenu <i class="fas fa-arrow-right"></i></a></div></div>
+<?php foreach ($events as $e) echo event_block($e); ?>
 </div>
 </section>
 
@@ -351,6 +381,86 @@
 
 <button class="fab" id="fab" aria-label="Revenir en haut"><i class="fas fa-arrow-up"></i></button>
 <script src="../js/reatm.js?v=80"></script>
+
+<dialog id="registerDialog" class="reg-dialog">
+  <form id="registerForm" method="dialog">
+    <button type="button" class="reg-close" id="registerClose" aria-label="Fermer">&times;</button>
+    <h3 id="registerTitle">S'inscrire</h3>
+    <input type="hidden" name="event_id" id="registerEventId" value=""/>
+    <input type="text" name="site_web" class="reg-trap" tabindex="-1" autocomplete="off"/>
+    <label>Nom complet<input type="text" name="nom" required/></label>
+    <label>E-mail<input type="email" name="email" required/></label>
+    <label>Téléphone<input type="tel" name="telephone"/></label>
+    <label>Message (optionnel)<textarea name="message" rows="3"></textarea></label>
+    <div class="reg-feedback" id="registerFeedback" hidden></div>
+    <button type="submit" class="btn btn-acc" id="registerSubmit">Envoyer <i class="fas fa-arrow-right"></i></button>
+  </form>
+</dialog>
+<style>
+.reg-dialog{border:none;border-radius:18px;padding:0;max-width:420px;width:92vw;background:#0d0d0d;color:#fff}
+.reg-dialog::backdrop{background:rgba(0,0,0,.6)}
+.reg-dialog form{padding:28px;display:flex;flex-direction:column;gap:14px;position:relative}
+.reg-dialog h3{margin:0 0 4px;font-size:22px;font-weight:800}
+.reg-dialog label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:rgba(255,255,255,.7)}
+.reg-dialog input,.reg-dialog textarea{font:inherit;padding:11px 13px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff}
+.reg-dialog .reg-trap{position:absolute;left:-9999px;width:1px;height:1px}
+.reg-close{position:absolute;top:14px;right:14px;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.reg-feedback{font-size:13px;padding:10px 12px;border-radius:8px}
+.reg-feedback.ok{background:rgba(74,222,128,.15);color:#4ade80}
+.reg-feedback.err{background:rgba(225,27,34,.15);color:#e11b22}
+</style>
+<script>
+(function(){
+  var dialog = document.getElementById('registerDialog');
+  var form = document.getElementById('registerForm');
+  var title = document.getElementById('registerTitle');
+  var eventIdInput = document.getElementById('registerEventId');
+  var feedback = document.getElementById('registerFeedback');
+  var submitBtn = document.getElementById('registerSubmit');
+
+  document.querySelectorAll('[data-open-register]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      eventIdInput.value = btn.getAttribute('data-open-register') || '';
+      title.textContent = 'S\'inscrire — ' + (btn.getAttribute('data-event-nom') || '');
+      feedback.hidden = true;
+      feedback.className = 'reg-feedback';
+      form.reset();
+      eventIdInput.value = btn.getAttribute('data-open-register') || '';
+      dialog.showModal();
+    });
+  });
+  document.getElementById('registerClose').addEventListener('click', function(){ dialog.close(); });
+  dialog.addEventListener('click', function(e){ if (e.target === dialog) dialog.close(); });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    submitBtn.disabled = true;
+    var data = new FormData(form);
+    data.append('action', 'create');
+    fetch('../api/registrations.php', { method: 'POST', body: data })
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, body: j }; }); })
+      .then(function(res){
+        submitBtn.disabled = false;
+        feedback.hidden = false;
+        if (res.ok && res.body.ok) {
+          feedback.className = 'reg-feedback ok';
+          feedback.textContent = 'Merci ! Votre inscription est bien prise en compte.';
+          form.reset();
+          setTimeout(function(){ dialog.close(); }, 1600);
+        } else {
+          feedback.className = 'reg-feedback err';
+          feedback.textContent = res.body.error || 'Une erreur est survenue, merci de réessayer.';
+        }
+      })
+      .catch(function(){
+        submitBtn.disabled = false;
+        feedback.hidden = false;
+        feedback.className = 'reg-feedback err';
+        feedback.textContent = 'Connexion impossible, merci de réessayer.';
+      });
+  });
+})();
+</script>
 
 </body>
 </html>

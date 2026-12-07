@@ -1,0 +1,62 @@
+-- REATM Records — schéma de la base (StackCP / MySQL)
+-- À exécuter une seule fois (phpMyAdmin de StackCP, ou `mysql < schema.sql`).
+
+CREATE TABLE IF NOT EXISTS admin_users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS store_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  section ENUM('achat','location') NOT NULL,
+  nom VARCHAR(190) NOT NULL,
+  categorie VARCHAR(120) DEFAULT '',
+  reference VARCHAR(120) DEFAULT '',
+  affichage_entier TINYINT(1) DEFAULT 0,
+  ordre INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS store_item_photos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  store_item_id INT NOT NULL,
+  chemin VARCHAR(255) NOT NULL,
+  position INT DEFAULT 0,
+  FOREIGN KEY (store_item_id) REFERENCES store_items(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Liste "Instruments repris" (reprise / vente d'occasion), sans photo : juste un nom + une icône.
+CREATE TABLE IF NOT EXISTS store_buyback (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nom VARCHAR(190) NOT NULL,
+  icone VARCHAR(60) DEFAULT 'music',
+  ordre INT DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS events (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nom VARCHAR(190) NOT NULL,
+  tagline VARCHAR(190) DEFAULT '',
+  description TEXT,
+  etat VARCHAR(190) DEFAULT '',
+  bouton_texte VARCHAR(120) DEFAULT 'En savoir plus',
+  photo VARCHAR(255) DEFAULT '',
+  inscription_active TINYINT(1) DEFAULT 0,
+  ordre INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS registrations (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  event_id INT NULL,
+  nom VARCHAR(190) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  telephone VARCHAR(60) DEFAULT '',
+  message TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,19 +1,10 @@
 (function(){
   'use strict';
 
-  /* ===== Identifiants provisoires =====
-     Codés en dur le temps que la vraie authentification (PHP, côté
-     serveur) prenne le relais. Ce verrou est cosmétique : n'importe qui
-     peut lire ce fichier. Ne rien mettre ici qui ait de la valeur. */
-  var CREDENTIALS = { email: 'okamba42@gmail.com', password: '123456789' };
-
-  var SESSION_KEY = 'reatm-admin-session';
-
-  // déjà connecté (session ou « rester connecté ») : on saute l'écran
-  if (sessionStorage.getItem(SESSION_KEY) === '1' || localStorage.getItem(SESSION_KEY) === '1') {
-    location.replace('dashboard.html');
-    return;
-  }
+  // déjà connecté : on vérifie côté serveur (session réelle) avant de sauter l'écran
+  fetch('../api/me.php').then(function(r){ return r.json(); }).then(function(j){
+    if (j.authenticated) location.replace('dashboard.html');
+  }).catch(function(){});
 
   var eq = document.getElementById('eq');
   if (eq) {
@@ -72,25 +63,31 @@
 
     var email = document.getElementById('loginEmail').value.trim().toLowerCase();
     var pass = passInput.value;
-    var remember = document.getElementById('rememberMe').checked;
 
     btn.classList.add('is-loading');
     btn.disabled = true;
 
-    // un court délai donne de la consistance au geste, sans être une vraie
-    // vérification réseau — il n'y en a pas, l'authentification est locale.
-    setTimeout(function () {
-      var ok = email === CREDENTIALS.email.toLowerCase() && pass === CREDENTIALS.password;
-      if (!ok) {
+    fetch('../api/login.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass }),
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          btn.classList.remove('is-loading');
+          btn.disabled = false;
+          setError(res.body.error || 'Identifiants incorrects. Vérifiez l’e-mail et le mot de passe.');
+          return;
+        }
+        btn.classList.remove('is-loading');
+        btn.classList.add('is-ok');
+        setTimeout(function () { location.href = 'dashboard.html'; }, 500);
+      })
+      .catch(function () {
         btn.classList.remove('is-loading');
         btn.disabled = false;
-        setError('Identifiants incorrects. Vérifiez l’e-mail et le mot de passe.');
-        return;
-      }
-      (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, '1');
-      btn.classList.remove('is-loading');
-      btn.classList.add('is-ok');
-      setTimeout(function () { location.href = 'dashboard.html'; }, 500);
-    }, 550);
+        setError('Connexion impossible. Réessayez.');
+      });
   });
 })();
