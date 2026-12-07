@@ -10,174 +10,165 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
-<link rel="stylesheet" href="admin.css?v=4"/>
+<link rel="stylesheet" href="admin.css?v=5"/>
 </head>
 <body>
 
 <div class="bg-halos" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="bg-grain" aria-hidden="true"></div>
 
-<!-- ===== Le tableau de bord lui-même : une barre latérale, un contenu.
+<!-- ===== Le tableau de bord lui-même : une barre supérieure, un contenu.
      Masqué tant que la session admin n'est pas confirmée côté serveur. ===== -->
 <div class="shell" id="dash" hidden>
-  <aside class="side">
-    <div class="side-brand"><span class="dot"></span><b>REATM</b><span>Admin</span></div>
-    <nav class="side-nav">
-      <button class="side-link active" data-tab="instruments">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="1.7"/></svg>
-        Instruments
-      </button>
-      <button class="side-link" data-tab="events">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        Événements
-      </button>
-      <button class="side-link" data-tab="registrations">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        Inscrits
-      </button>
-    </nav>
-    <div class="side-foot">
+  <header class="topbar2">
+    <div class="tb-left">
+      <div class="tb-brand"><span class="dot"></span><b>REATM</b><span>Admin</span></div>
+      <nav class="tb-tabs">
+        <button class="tb-tab active" data-tab="instruments">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="1.7"/></svg>
+          Instruments
+        </button>
+        <button class="tb-tab" data-tab="events">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Événements
+        </button>
+        <button class="tb-tab" data-tab="registrations">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Inscrits
+        </button>
+        <button class="tb-tab" data-tab="settings">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Paramètres
+        </button>
+      </nav>
+    </div>
+    <div class="tb-right">
+      <span class="tb-profile"><i class="fas fa-user-shield"></i><b>Admin</b><span class="email" id="tbProfileEmail"></span></span>
       <button class="btn-ghost" id="logoutBtn">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Se déconnecter
       </button>
     </div>
-  </aside>
+  </header>
 
   <main class="main">
     <div class="main-head">
-      <h1 id="mainTitle">Instruments</h1>
-      <p id="mainLead">Chaque publication part directement sur <b>REATM RECORDS</b> — visible sur le site en quelques minutes.</p>
+      <div><h1 id="mainTitle">Instruments</h1>
+      <p id="mainLead">Chaque publication part directement sur <b>REATM RECORDS</b> — visible sur le site en quelques minutes.</p></div>
     </div>
 
-    <!-- ----- Instruments : achat, location, vente (reprise) ----- -->
+    <!-- ----- Instruments : catalogue & gestion du matériel ----- -->
     <section class="panel active" id="panel-instruments">
-      <div class="grid-2">
-        <div class="card glass">
-          <div class="edit-banner" id="instEditBanner" hidden>
-            <span>Modification de <b id="instEditNom"></b></span>
-            <button type="button" id="instCancelEdit">Annuler</button>
-          </div>
-          <h2 id="instTitle">Ajouter un instrument</h2>
-          <p class="hint" id="instHint">Il apparaîtra en tête de sa rubrique sur la page Store, avec ses photos et les boutons WhatsApp déjà préremplis.</p>
-
-          <form id="instForm">
-            <div class="form-row" id="instSegRow">
-              <label>Rubrique</label>
-              <div class="seg seg-3" id="instSeg">
-                <button type="button" data-val="achat" class="on">Achat</button>
-                <button type="button" data-val="location">Location</button>
-              </div>
-              <p class="seg-hint" id="segHint">Le Store vend cet instrument — neuf ou d'occasion.</p>
-            </div>
-
-            <div id="instFieldsFiche">
-              <div class="form-grid2">
-                <div class="form-row">
-                  <label for="instNom">Nom de l'instrument</label>
-                  <input type="text" id="instNom" placeholder="Ex. Guitare Takamine"/>
-                </div>
-                <div class="form-row">
-                  <label for="instCat">Catégorie</label>
-                  <input type="text" id="instCat" placeholder="Ex. Guitares"/>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <label for="instRef">Détail (sous le titre)</label>
-                <input type="text" id="instRef" placeholder="Ex. 61 touches, pan coupé, préampli…"/>
-              </div>
-
-              <div class="form-row">
-                <label>Photos — la première est la vignette</label>
-                <div class="existing-photos" id="instExisting"></div>
-                <div class="drop" id="instDrop">
-                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                  <p><b>Cliquez</b> ou déposez des photos ici</p>
-                  <input type="file" id="instFiles" accept="image/*" multiple/>
-                </div>
-                <div class="previews" id="instPreviews"></div>
-              </div>
-            </div>
-
-            <button type="submit" class="btn-main" id="instSubmit">
-              <span class="label" id="instSubmitLabel">Publier sur le site</span><span class="spin" aria-hidden="true"></span>
-            </button>
-          </form>
-        </div>
-
-        <div class="card glass">
-          <h2>Déjà en ligne</h2>
-          <p class="hint">Lu en direct depuis le site publié — modifiez ou retirez ce qui existe.</p>
-          <div class="cat-list" id="instList"><div class="cat-loading">Chargement du catalogue…</div></div>
-        </div>
+      <div class="stat-row">
+        <div class="stat-card"><span class="sv" id="instStatTotal">0</span><span class="sl">Instruments au total</span></div>
+        <div class="stat-card"><span class="sv" id="instStatDispo">0</span><span class="sl">Disponibles</span></div>
+        <div class="stat-card"><span class="sv" id="instStatReserve">0</span><span class="sl">Réservés / en prestation</span></div>
+        <div class="stat-card"><span class="sv" id="instStatMaint">0</span><span class="sl">En maintenance</span></div>
       </div>
-    </section>
 
-    <!-- ----- Événements ----- -->
-    <section class="panel" id="panel-events">
       <div class="grid-2">
-        <div class="card glass">
-          <div class="edit-banner" id="evtEditBanner" hidden>
-            <span>Modification de <b id="evtEditNom"></b></span>
-            <button type="button" id="evtCancelEdit">Annuler</button>
+        <div>
+          <div class="filter-bar">
+            <div class="fb-search">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input type="text" id="instSearch" placeholder="Rechercher un instrument…"/>
+            </div>
+            <select id="instFilterEtat">
+              <option value="">Tous les états</option>
+              <option value="disponible">Disponible</option>
+              <option value="reserve">Réservé / en prestation</option>
+              <option value="maintenance">Maintenance</option>
+            </select>
+            <select id="instFilterSection">
+              <option value="">Achat &amp; location</option>
+              <option value="achat">Achat</option>
+              <option value="location">Location</option>
+            </select>
           </div>
-          <h2 id="evtTitleLabel">Annoncer un événement</h2>
-          <p class="hint" id="evtHint">Il rejoint « Prestations internes » sur la page Events, en tête — au-dessus des précédents.</p>
-
-          <form id="evtForm">
-            <div class="form-row">
-              <label for="evtTitre">Titre</label>
-              <input type="text" id="evtTitre" placeholder="Ex. Nuit Acoustique"/>
-            </div>
-
-            <div class="form-grid2">
-              <div class="form-row">
-                <label for="evtTag">Mention (au-dessus du titre)</label>
-                <input type="text" id="evtTag" placeholder="Ex. 2e édition" value="À venir"/>
-              </div>
-              <div class="form-row">
-                <label for="evtEtat">État / date</label>
-                <input type="text" id="evtEtat" placeholder="Ex. Coming soon — date à venir" value="Coming soon — date, lieu et programmation à venir."/>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <label for="evtDesc">Description</label>
-              <textarea id="evtDesc" placeholder="Une ou deux phrases sur l'événement…"></textarea>
-            </div>
-
-            <div class="form-row">
-              <label for="evtBouton">Texte du bouton</label>
-              <input type="text" id="evtBouton" value="Être prévenu"/>
-            </div>
-
-            <div class="form-row">
-              <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
-                <input type="checkbox" id="evtInscriptionActive" style="width:auto"/>
-                Activer un vrai formulaire d'inscription (sinon : bouton WhatsApp)
-              </label>
-            </div>
-
-            <div class="form-row">
-              <label>Affiche</label>
-              <div class="existing-photos" id="evtExisting"></div>
-              <div class="drop" id="evtDrop">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                <p><b>Cliquez</b> ou déposez l'affiche ici</p>
-                <input type="file" id="evtFiles" accept="image/*"/>
-              </div>
-              <div class="previews" id="evtPreviews"></div>
-            </div>
-
-            <button type="submit" class="btn-main" id="evtSubmit">
-              <span class="label" id="evtSubmitLabel">Publier sur le site</span><span class="spin" aria-hidden="true"></span>
-            </button>
-          </form>
+          <div class="card glass">
+            <h2>Catalogue</h2>
+            <p class="hint">Lu en direct depuis le site publié — modifiez, changez l'état ou retirez ce qui existe.</p>
+            <div class="inst-grid" id="instList"><div class="cat-loading">Chargement du catalogue…</div></div>
+          </div>
         </div>
 
         <div>
           <div class="card glass" style="margin-bottom:20px">
+            <div class="edit-banner" id="instEditBanner" hidden>
+              <span>Modification de <b id="instEditNom"></b></span>
+              <button type="button" id="instCancelEdit">Annuler</button>
+            </div>
+            <h2 id="instTitle">Ajouter un instrument</h2>
+            <p class="hint" id="instHint">Il apparaîtra en tête de sa rubrique sur la page Store, avec ses photos et les boutons WhatsApp déjà préremplis.</p>
+
+            <form id="instForm">
+              <div class="form-row" id="instSegRow">
+                <label>Rubrique</label>
+                <div class="seg seg-3" id="instSeg">
+                  <button type="button" data-val="achat" class="on">Achat</button>
+                  <button type="button" data-val="location">Location</button>
+                </div>
+                <p class="seg-hint" id="segHint">Le Store vend cet instrument — neuf ou d'occasion.</p>
+              </div>
+
+              <div id="instFieldsFiche">
+                <div class="form-grid2">
+                  <div class="form-row">
+                    <label for="instNom">Nom de l'instrument</label>
+                    <input type="text" id="instNom" placeholder="Ex. Guitare Takamine"/>
+                  </div>
+                  <div class="form-row">
+                    <label for="instCat">Catégorie</label>
+                    <input type="text" id="instCat" placeholder="Ex. Guitares"/>
+                  </div>
+                </div>
+
+                <div class="form-grid2">
+                  <div class="form-row">
+                    <label for="instRef">Détail (sous le titre)</label>
+                    <input type="text" id="instRef" placeholder="Ex. 61 touches, pan coupé, préampli…"/>
+                  </div>
+                  <div class="form-row">
+                    <label for="instEtat">État</label>
+                    <select id="instEtat">
+                      <option value="disponible">Disponible</option>
+                      <option value="reserve">Réservé / en prestation</option>
+                      <option value="maintenance">Maintenance</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <label>Photos — la première est la vignette</label>
+                  <div class="existing-photos" id="instExisting"></div>
+                  <div class="drop" id="instDrop">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    <p><b>Cliquez</b> ou déposez des photos ici</p>
+                    <input type="file" id="instFiles" accept="image/*" multiple/>
+                  </div>
+                  <div class="previews" id="instPreviews"></div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-main" id="instSubmit">
+                <span class="label" id="instSubmitLabel">Publier sur le site</span><span class="spin" aria-hidden="true"></span>
+              </button>
+            </form>
+          </div>
+          <div class="card glass">
+            <h2>Journal</h2>
+            <p class="hint">Le détail de chaque action, dans l'ordre.</p>
+            <div class="log" id="instLog"><div class="log-empty">Rien publié pour l'instant.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----- Événements : disposition en trois colonnes ----- -->
+    <section class="panel" id="panel-events">
+      <div class="grid-3">
+        <div class="col-left">
+          <div class="card glass">
             <h2>Déjà en ligne</h2>
             <p class="hint">Les annonces de « Prestations internes ».</p>
             <div class="cat-list" id="evtList"><div class="cat-loading">Chargement…</div></div>
@@ -185,18 +176,202 @@
           <div class="card glass">
             <h2>Journal</h2>
             <p class="hint">Le détail de chaque action, dans l'ordre.</p>
-            <div class="log" id="log"><div class="log-empty">Rien publié pour l'instant.</div></div>
+            <div class="log" id="evtLog"><div class="log-empty">Rien publié pour l'instant.</div></div>
           </div>
+        </div>
+
+        <div class="col-center">
+          <div class="card glass">
+            <div class="edit-banner" id="evtEditBanner" hidden>
+              <span>Modification de <b id="evtEditNom"></b></span>
+              <button type="button" id="evtCancelEdit">Annuler</button>
+            </div>
+            <h2 id="evtTitleLabel">Annoncer un événement</h2>
+            <p class="hint" id="evtHint">Il rejoint « Prestations internes » sur la page Events, en tête — au-dessus des précédents.</p>
+
+            <form id="evtForm">
+              <div class="form-row">
+                <label for="evtTitre">Titre</label>
+                <input type="text" id="evtTitre" placeholder="Ex. Nuit Acoustique"/>
+              </div>
+
+              <div class="form-grid2">
+                <div class="form-row">
+                  <label for="evtTag">Mention (au-dessus du titre)</label>
+                  <input type="text" id="evtTag" placeholder="Ex. 2e édition" value="À venir"/>
+                </div>
+                <div class="form-row">
+                  <label for="evtEtat">État / date</label>
+                  <input type="text" id="evtEtat" placeholder="Ex. Coming soon — date à venir" value="Coming soon — date, lieu et programmation à venir."/>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label for="evtDesc">Description</label>
+                <textarea id="evtDesc" placeholder="Une ou deux phrases sur l'événement…"></textarea>
+              </div>
+
+              <div class="form-row">
+                <label for="evtBouton">Texte du bouton</label>
+                <input type="text" id="evtBouton" value="Être prévenu"/>
+              </div>
+
+              <div class="form-row">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                  <input type="checkbox" id="evtInscriptionActive" style="width:auto"/>
+                  Activer un vrai formulaire d'inscription (sinon : bouton WhatsApp)
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label>Affiche <span style="text-transform:none;font-weight:400;color:var(--faint)">— format recommandé : 4:5 ou 16:9, max 5 Mo</span></label>
+                <div class="existing-photos" id="evtExisting"></div>
+                <div class="drop" id="evtDrop">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                  <p><b>Cliquez</b> ou déposez l'affiche ici</p>
+                  <input type="file" id="evtFiles" accept="image/*"/>
+                </div>
+                <div class="previews" id="evtPreviews"></div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-right">
+          <div class="card glass">
+            <h2>Aperçu sur le site</h2>
+            <p class="hint">Aperçu en temps réel de l'événement sur la page Events, mis à jour pendant la saisie.</p>
+            <div class="preview-card" id="evtPreview">
+              <div class="pv-photo" id="evtPvPhoto">Pas d'affiche</div>
+              <div class="pv-body">
+                <span class="pv-tag" id="evtPvTag">À venir</span>
+                <h3 class="pv-title" id="evtPvTitle">Nom de l'événement</h3>
+                <p class="pv-desc" id="evtPvDesc">La description apparaîtra ici.</p>
+                <div class="pv-etat"><span class="pt"></span><span id="evtPvEtat">Coming soon — date à venir</span></div>
+                <span class="pv-btn" id="evtPvBtn">Être prévenu</span>
+              </div>
+            </div>
+          </div>
+          <button type="submit" form="evtForm" class="btn-main" id="evtSubmit">
+            <span class="label" id="evtSubmitLabel">Publier sur le site</span><span class="spin" aria-hidden="true"></span>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- ----- Inscrits (formulaire public) ----- -->
+    <!-- ----- Inscrits : événements + academy ----- -->
     <section class="panel" id="panel-registrations">
-      <div class="card glass">
-        <h2>Inscrits</h2>
+      <div class="stat-row">
+        <div class="stat-card acc"><span class="sv" id="regStatTotal">0</span><span class="sl">Inscrits au total</span></div>
+        <div class="stat-card"><span class="sv" id="regStatConfirme">0</span><span class="sl">Confirmés</span></div>
+        <div class="stat-card"><span class="sv" id="regStatAttente">0</span><span class="sl">En attente</span></div>
+        <div class="stat-card"><span class="sv" id="regStatTop">—</span><span class="sl">Le plus demandé</span></div>
+      </div>
+
+      <div class="card glass" style="margin-bottom:20px">
+        <h2>Inscriptions — Événements</h2>
         <p class="hint">Les personnes qui se sont inscrites depuis le site (formulaire public lié aux événements).</p>
-        <div class="cat-list" id="regList"><div class="cat-loading">Chargement…</div></div>
+        <div class="filter-bar">
+          <div class="fb-search">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="text" id="regSearch" placeholder="Nom, e-mail ou téléphone…"/>
+          </div>
+          <select id="regFilterEvent"><option value="">Tous les événements</option></select>
+          <select id="regFilterStatut">
+            <option value="">Tous les statuts</option>
+            <option value="confirme">Confirmé</option>
+            <option value="en_attente">En attente</option>
+            <option value="annule">Annulé</option>
+          </select>
+          <button type="button" class="btn-export" id="regExport">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V3m0 12-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Exporter CSV
+          </button>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Participant</th><th>Contact</th><th>Événement</th><th>Date</th><th>Statut</th><th></th></tr></thead>
+            <tbody id="regTableBody"><tr><td colspan="6" class="table-empty">Chargement…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <h2>Inscriptions — Academy</h2>
+        <p class="hint">Les personnes qui se sont inscrites à une formation depuis la page Academy.</p>
+        <div class="filter-bar">
+          <div class="fb-search">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="text" id="acaSearch" placeholder="Nom, e-mail ou téléphone…"/>
+          </div>
+          <select id="acaFilterFormation"><option value="">Toutes les formations</option></select>
+          <select id="acaFilterStatut">
+            <option value="">Tous les statuts</option>
+            <option value="confirme">Confirmé</option>
+            <option value="en_attente">En attente</option>
+            <option value="annule">Annulé</option>
+          </select>
+          <button type="button" class="btn-export" id="acaExport">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V3m0 12-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Exporter CSV
+          </button>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Participant</th><th>Contact</th><th>Formation</th><th>Date</th><th>Statut</th><th></th></tr></thead>
+            <tbody id="acaTableBody"><tr><td colspan="6" class="table-empty">Chargement…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----- Paramètres ----- -->
+    <section class="panel" id="panel-settings">
+      <div class="grid-2">
+        <div class="card glass">
+          <h2>Changer mon mot de passe</h2>
+          <form id="pwForm">
+            <div class="form-row">
+              <label for="pwCurrent">Mot de passe actuel</label>
+              <input type="password" id="pwCurrent" autocomplete="current-password"/>
+            </div>
+            <div class="form-row">
+              <label for="pwNew">Nouveau mot de passe (8 caractères min.)</label>
+              <input type="password" id="pwNew" autocomplete="new-password" minlength="8"/>
+            </div>
+            <div class="form-row">
+              <label for="pwNew2">Confirmer le nouveau mot de passe</label>
+              <input type="password" id="pwNew2" autocomplete="new-password" minlength="8"/>
+            </div>
+            <button type="submit" class="btn-main" id="pwSubmit">
+              <span class="label">Changer le mot de passe</span><span class="spin" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <div>
+          <div class="card glass" style="margin-bottom:20px">
+            <h2>Ajouter un administrateur</h2>
+            <p class="hint">Cette personne pourra se connecter avec son propre e-mail et mot de passe.</p>
+            <form id="adminAddForm">
+              <div class="form-row">
+                <label for="adminEmail">E-mail</label>
+                <input type="email" id="adminEmail"/>
+              </div>
+              <div class="form-row">
+                <label for="adminPass">Mot de passe (8 caractères min.)</label>
+                <input type="password" id="adminPass" minlength="8"/>
+              </div>
+              <button type="submit" class="btn-main" id="adminAddSubmit">
+                <span class="label">Ajouter</span><span class="spin" aria-hidden="true"></span>
+              </button>
+            </form>
+          </div>
+          <div class="card glass">
+            <h2>Comptes administrateurs</h2>
+            <div class="cat-list" id="adminList"><div class="cat-loading">Chargement…</div></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -204,6 +379,73 @@
 
 <div class="toast-wrap" id="toastWrap"></div>
 
-<script src="admin-dashboard.js?v=6"></script>
+<dialog id="regEditDialog" class="edit-dialog">
+  <form id="regEditForm">
+    <button type="button" class="edit-close" id="regEditClose" aria-label="Fermer">&times;</button>
+    <h3>Modifier l'inscription</h3>
+    <input type="hidden" id="regEditId"/>
+    <label>Nom complet<input type="text" id="regEditNom" required/></label>
+    <label>E-mail<input type="email" id="regEditEmail" required/></label>
+    <label>Téléphone<input type="tel" id="regEditTel"/></label>
+    <label>Message<textarea id="regEditMsg" rows="3"></textarea></label>
+    <label>Statut
+      <select id="regEditStatut">
+        <option value="en_attente">En attente</option>
+        <option value="confirme">Confirmé</option>
+        <option value="annule">Annulé</option>
+      </select>
+    </label>
+    <button type="submit" class="btn-main" id="regEditSubmit">
+      <span class="label">Enregistrer</span><span class="spin" aria-hidden="true"></span>
+    </button>
+  </form>
+</dialog>
+
+<dialog id="acaEditDialog" class="edit-dialog">
+  <form id="acaEditForm">
+    <button type="button" class="edit-close" id="acaEditClose" aria-label="Fermer">&times;</button>
+    <h3>Modifier l'inscription Academy</h3>
+    <input type="hidden" id="acaEditId"/>
+    <div class="form-grid2">
+      <label>Prénom<input type="text" id="acaEditPrenom" required/></label>
+      <label>Nom<input type="text" id="acaEditNom" required/></label>
+    </div>
+    <label>E-mail<input type="email" id="acaEditEmail" required/></label>
+    <label>Téléphone<input type="tel" id="acaEditTel"/></label>
+    <label>Formation souhaitée<input type="text" id="acaEditFormation"/></label>
+    <label>Durée souhaitée<input type="text" id="acaEditDuree"/></label>
+    <label>Statut
+      <select id="acaEditStatut">
+        <option value="en_attente">En attente</option>
+        <option value="confirme">Confirmé</option>
+        <option value="annule">Annulé</option>
+      </select>
+    </label>
+    <button type="submit" class="btn-main" id="acaEditSubmit">
+      <span class="label">Enregistrer</span><span class="spin" aria-hidden="true"></span>
+    </button>
+  </form>
+</dialog>
+
+<dialog id="detailDialog" class="detail-dialog">
+  <div class="dd-body">
+    <button type="button" class="detail-close" id="detailClose" aria-label="Fermer">&times;</button>
+    <h3 id="detailTitle">Détail de l'inscription</h3>
+    <div id="detailRows"></div>
+  </div>
+</dialog>
+
+<style>
+.edit-dialog{border:none;border-radius:16px;padding:0;max-width:440px;width:92vw;background:#161616;color:#fff}
+.edit-dialog::backdrop{background:rgba(0,0,0,.6)}
+.edit-dialog form{padding:26px;display:flex;flex-direction:column;gap:14px;position:relative;max-height:86vh;overflow-y:auto}
+.edit-dialog h3{margin:0 0 4px;font-size:19px;font-weight:800}
+.edit-dialog label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:rgba(255,255,255,.7)}
+.edit-dialog input,.edit-dialog textarea,.edit-dialog select{font:inherit;padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff}
+.edit-dialog select option{color:#111}
+.edit-close{position:absolute;top:12px;right:12px;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+</style>
+
+<script src="admin-dashboard.js?v=8"></script>
 </body>
 </html>

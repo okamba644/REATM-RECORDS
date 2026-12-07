@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS store_items (
   categorie VARCHAR(120) DEFAULT '',
   reference VARCHAR(120) DEFAULT '',
   affichage_entier TINYINT(1) DEFAULT 0,
+  etat ENUM('disponible','reserve','maintenance') DEFAULT 'disponible',
   ordre INT DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -50,6 +51,18 @@ CREATE TABLE IF NOT EXISTS events (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS academy_enrollments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  prenom VARCHAR(120) NOT NULL,
+  nom VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  telephone VARCHAR(60) DEFAULT '',
+  formation VARCHAR(190) DEFAULT '',
+  duree VARCHAR(190) DEFAULT '',
+  statut ENUM('en_attente','confirme','annule') DEFAULT 'en_attente',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS registrations (
   id INT AUTO_INCREMENT PRIMARY KEY,
   event_id INT NULL,
@@ -57,6 +70,7 @@ CREATE TABLE IF NOT EXISTS registrations (
   email VARCHAR(190) NOT NULL,
   telephone VARCHAR(60) DEFAULT '',
   message TEXT,
+  statut ENUM('en_attente','confirme','annule') DEFAULT 'en_attente',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
