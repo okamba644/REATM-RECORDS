@@ -11,44 +11,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
 <link rel="stylesheet" href="admin.css?v=4"/>
-<script>
-  // garde posée avant le premier rendu : pas connecté → retour au login,
-  // sans même laisser entrevoir le tableau de bord.
-  if (sessionStorage.getItem('reatm-admin-session') !== '1' && localStorage.getItem('reatm-admin-session') !== '1') {
-    location.replace('index.html');
-  }
-</script>
 </head>
 <body>
 
 <div class="bg-halos" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="bg-grain" aria-hidden="true"></div>
 
-<!-- ===== Porte d'accès au dépôt : tant qu'aucun jeton valide n'est
-     enregistré, rien d'autre ne s'affiche. ===== -->
-<div class="gate glass" id="gate">
-  <h2>Connecter le dépôt GitHub</h2>
-  <p>Pour publier directement sur le site, le tableau de bord écrit dans le dépôt <code>okamba644/REATM-RECORDS</code> avec un jeton que vous seul détenez. Il reste dans ce navigateur, il n'est envoyé qu'à GitHub.</p>
-  <ol>
-    <li>Sur GitHub : <b>Settings → Developer settings → Fine-grained tokens → Generate new token</b>.</li>
-    <li><b>Repository access</b> : seulement <code>okamba644/REATM-RECORDS</code>.</li>
-    <li><b>Permissions → Contents</b> : <code>Read and write</code>.</li>
-    <li>Collez le jeton ci-dessous.</li>
-  </ol>
-  <div class="form-row">
-    <label for="tokenInput">Jeton d'accès personnel</label>
-    <div class="token-row">
-      <input type="password" id="tokenInput" placeholder="github_pat_…" autocomplete="off"/>
-      <button class="btn-main" id="tokenSave" style="width:auto;margin:0;padding:13px 22px">
-        <span class="label">Connecter</span><span class="spin" aria-hidden="true"></span>
-      </button>
-    </div>
-  </div>
-  <p id="gateMsg" style="font-size:12px;color:var(--muted);margin:14px 0 0"></p>
-</div>
-
 <!-- ===== Le tableau de bord lui-même : une barre latérale, un contenu.
-     Masqué tant que la porte à jeton est ouverte. ===== -->
+     Masqué tant que la session admin n'est pas confirmée côté serveur. ===== -->
 <div class="shell" id="dash" hidden>
   <aside class="side">
     <div class="side-brand"><span class="dot"></span><b>REATM</b><span>Admin</span></div>
@@ -61,12 +31,12 @@
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         Événements
       </button>
+      <button class="side-link" data-tab="registrations">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Inscrits
+      </button>
     </nav>
     <div class="side-foot">
-      <button class="btn-ghost" id="tokenForget">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V7a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0M12 18v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        Changer de jeton
-      </button>
       <button class="btn-ghost" id="logoutBtn">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Se déconnecter
@@ -97,12 +67,10 @@
               <div class="seg seg-3" id="instSeg">
                 <button type="button" data-val="achat" class="on">Achat</button>
                 <button type="button" data-val="location">Location</button>
-                <button type="button" data-val="vente">Vente</button>
               </div>
               <p class="seg-hint" id="segHint">Le Store vend cet instrument — neuf ou d'occasion.</p>
             </div>
 
-            <!-- Achat / Location : une fiche avec photos, comme les autres du catalogue -->
             <div id="instFieldsFiche">
               <div class="form-grid2">
                 <div class="form-row">
@@ -129,26 +97,6 @@
                   <input type="file" id="instFiles" accept="image/*" multiple/>
                 </div>
                 <div class="previews" id="instPreviews"></div>
-              </div>
-            </div>
-
-            <!-- Vente (rachat) : pas de fiche ni de photo, une ligne dans « Ce que nous reprenons » -->
-            <div id="instFieldsRachat" hidden>
-              <div class="form-row">
-                <label for="rachatTexte">Ce que vous reprenez</label>
-                <input type="text" id="rachatTexte" placeholder="Ex. Flûtes, clarinettes et instruments à vent"/>
-              </div>
-              <div class="form-row">
-                <label>Icône</label>
-                <div class="icon-pick" id="rachatIcon">
-                  <button type="button" data-icon="guitar" class="on" aria-label="Guitare"><i class="fas fa-guitar"></i></button>
-                  <button type="button" data-icon="keyboard" aria-label="Clavier"><i class="fas fa-keyboard"></i></button>
-                  <button type="button" data-icon="drum" aria-label="Batterie"><i class="fas fa-drum"></i></button>
-                  <button type="button" data-icon="sliders-h" aria-label="Sonorisation"><i class="fas fa-sliders-h"></i></button>
-                  <button type="button" data-icon="headphones" aria-label="Studio"><i class="fas fa-headphones"></i></button>
-                  <button type="button" data-icon="microphone-alt" aria-label="Micro"><i class="fas fa-microphone-alt"></i></button>
-                  <button type="button" data-icon="music" aria-label="Musique"><i class="fas fa-music"></i></button>
-                </div>
               </div>
             </div>
 
@@ -200,8 +148,15 @@
             </div>
 
             <div class="form-row">
-              <label for="evtBouton">Texte du bouton WhatsApp</label>
+              <label for="evtBouton">Texte du bouton</label>
               <input type="text" id="evtBouton" value="Être prévenu"/>
+            </div>
+
+            <div class="form-row">
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                <input type="checkbox" id="evtInscriptionActive" style="width:auto"/>
+                Activer un vrai formulaire d'inscription (sinon : bouton WhatsApp)
+              </label>
             </div>
 
             <div class="form-row">
@@ -235,11 +190,20 @@
         </div>
       </div>
     </section>
+
+    <!-- ----- Inscrits (formulaire public) ----- -->
+    <section class="panel" id="panel-registrations">
+      <div class="card glass">
+        <h2>Inscrits</h2>
+        <p class="hint">Les personnes qui se sont inscrites depuis le site (formulaire public lié aux événements).</p>
+        <div class="cat-list" id="regList"><div class="cat-loading">Chargement…</div></div>
+      </div>
+    </section>
   </main>
 </div>
 
 <div class="toast-wrap" id="toastWrap"></div>
 
-<script src="admin-dashboard.js?v=5"></script>
+<script src="admin-dashboard.js?v=6"></script>
 </body>
 </html>

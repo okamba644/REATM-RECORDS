@@ -1,3 +1,57 @@
+<?php
+require_once __DIR__ . '/../inc/db.php';
+$pdo = reatm_db();
+$itemsBySection = ['achat' => [], 'location' => []];
+$rows = $pdo->query('SELECT * FROM store_items ORDER BY section, ordre, id')->fetchAll();
+$ids = array_column($rows, 'id');
+$photosByItem = [];
+if ($ids) {
+  $ph = implode(',', array_fill(0, count($ids), '?'));
+  $stmt = $pdo->prepare("SELECT * FROM store_item_photos WHERE store_item_id IN ($ph) ORDER BY position, id");
+  $stmt->execute($ids);
+  foreach ($stmt->fetchAll() as $p) $photosByItem[$p['store_item_id']][] = $p['chemin'];
+}
+foreach ($rows as $r) {
+  $r['photos'] = $photosByItem[$r['id']] ?? [];
+  $itemsBySection[$r['section']][] = $r;
+}
+
+function reatm_wa(string $message): string {
+  return 'https://wa.me/212651475341?text=' . rawurlencode($message);
+}
+
+function store_card(array $item, int $index): string {
+  $nom = htmlspecialchars($item['nom'], ENT_QUOTES, 'UTF-8');
+  $cat = htmlspecialchars($item['categorie'], ENT_QUOTES, 'UTF-8');
+  $ref = htmlspecialchars($item['reference'], ENT_QUOTES, 'UTF-8');
+  $photos = $item['photos'];
+  $vuesAttr = htmlspecialchars(implode('|', array_map(fn($p) => '../' . $p, $photos)), ENT_QUOTES, 'UTF-8');
+  $firstImg = $photos ? htmlspecialchars('../' . $photos[0], ENT_QUOTES, 'UTF-8') : '';
+  $n = count($photos);
+  $vuesLabel = $n . ' vue' . ($n > 1 ? 's' : '');
+  $imClass = $item['affichage_entier'] ? 'im im--entier' : 'im';
+  $delay = ($index % 3) * 70;
+
+  if ($item['section'] === 'achat') {
+    $a1href = reatm_wa("Bonjour REATM Store, je suis intéressé(e) par : {$item['nom']} (en vente). Est-il encore disponible ?");
+    $a1label = 'Acheter';
+    $a2href = reatm_wa("Bonjour REATM Store, pouvez-vous me donner le prix de : {$item['nom']} ?");
+    $a2label = 'Demander le prix';
+  } else {
+    $a1href = reatm_wa("Bonjour REATM Store, je souhaite louer : {$item['nom']}. Quelles sont vos disponibilités ?");
+    $a1label = 'Louer';
+    $a2href = reatm_wa("Bonjour REATM Store, je souhaite un devis pour la location de : {$item['nom']}.");
+    $a2label = 'Demander un devis';
+  }
+
+  return '<article class="reveal" style="--d:' . $delay . 'ms"><button class="shot" type="button" data-nom="' . $nom . '" data-vues="' . $vuesAttr . '" aria-label="Voir les ' . $n . ' vues de ' . $nom . '">'
+    . '<div class="' . $imClass . '" style="background-image:url(\'' . $firstImg . '\')"></div>'
+    . '<span class="avail">Disponible</span><span class="vues-n">' . $vuesLabel . '</span></button>'
+    . '<div class="body"><span class="cat">' . $cat . '</span><h3>' . $nom . '</h3><div class="ref">' . $ref . '</div>'
+    . '<div class="acts"><a href="' . htmlspecialchars($a1href, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">' . $a1label . '</a>'
+    . '<a href="' . htmlspecialchars($a2href, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">' . $a2label . '</a></div></div></article>';
+}
+?>
 <!DOCTYPE html>
 <html data-theme="light" data-theme-lock="light" lang="fr">
 <head>
@@ -229,14 +283,14 @@ html[data-theme="dark"] .st-cta .btn-acc{background:#111;color:#fff}
 <section class="sec" id="achat">
 <div class="wrap">
 <div class="sec-head reveal"><span class="sec-num">01</span><div><h2 class="sec-title">Achat</h2><p class="sec-lead">Là où le Store vend ses matos, <b>neufs comme d'occasion</b>. Vous repartez avec l'instrument et le conseil qui va avec.</p></div></div>
-<div class="prod"><article class="reveal" style="--d:0ms"><button class="shot" type="button" data-nom="Clavier Casio CTK-2500" data-vues="../assets/vue-casio-ctk2500-1.webp|../assets/vue-casio-ctk2500-2.webp|../assets/vue-casio-ctk2500-3.webp" aria-label="Voir les 3 vues de Clavier Casio CTK-2500"><div class="im" style="background-image:url('../assets/vue-casio-ctk2500-1.webp')"></div><span class="avail">Disponible</span><span class="vues-n">3 vues</span></button><div class="body"><span class="cat">Claviers</span><h3>Clavier Casio CTK-2500</h3><div class="ref">61 touches, 400 sonorités</div><div class="acts"><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20suis%20int%C3%A9ress%C3%A9%28e%29%20par%20%3A%20Clavier%20Casio%20CTK-2500%20%28en%20vente%29.%20Est-il%20encore%20disponible%20%3F" target="_blank" rel="noopener">Acheter</a><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20pouvez-vous%20me%20donner%20le%20prix%20de%20%3A%20Clavier%20Casio%20CTK-2500%20%3F" target="_blank" rel="noopener">Demander le prix</a></div></div></article><article class="reveal" style="--d:70ms"><button class="shot" type="button" data-nom="Guitare électro-acoustique noire" data-vues="../assets/vue-guitare-noire-1.webp|../assets/vue-guitare-noire-2.webp" aria-label="Voir les 2 vues de Guitare électro-acoustique noire"><div class="im" style="background-image:url('../assets/vue-guitare-noire-1.webp')"></div><span class="avail">Disponible</span><span class="vues-n">2 vues</span></button><div class="body"><span class="cat">Guitares</span><h3>Guitare électro-acoustique noire</h3><div class="ref">Pan coupé, préampli</div><div class="acts"><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20suis%20int%C3%A9ress%C3%A9%28e%29%20par%20%3A%20Guitare%20%C3%A9lectro-acoustique%20noire%20%28en%20vente%29.%20Est-elle%20encore%20disponible%20%3F" target="_blank" rel="noopener">Acheter</a><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20pouvez-vous%20me%20donner%20le%20prix%20de%20%3A%20Guitare%20%C3%A9lectro-acoustique%20noire%20%3F" target="_blank" rel="noopener">Demander le prix</a></div></div></article></div>
+<div class="prod"><?php foreach ($itemsBySection['achat'] as $i => $item) echo store_card($item, $i); ?></div>
 </div>
 </section>
 
 <section class="sec" id="location" style="background:var(--bg-alt)">
 <div class="wrap">
 <div class="sec-head reveal"><span class="sec-num">02</span><div><h2 class="sec-title">Location</h2><p class="sec-lead">Pour louer : à la séance, à la journée ou pour la durée de votre événement. Le matériel part réglé et testé.</p></div></div>
-<div class="prod"><article class="reveal" style="--d:0ms"><button class="shot" type="button" data-nom="Batterie électronique Alesis" data-vues="../assets/vue-batterie-alesis-1.webp|../assets/vue-batterie-alesis-2.webp" aria-label="Voir les 2 vues de Batterie électronique Alesis"><div class="im" style="background-image:url('../assets/vue-batterie-alesis-1.webp')"></div><span class="avail">Disponible</span><span class="vues-n">2 vues</span></button><div class="body"><span class="cat">Batterie</span><h3>Batterie électronique Alesis</h3><div class="ref">Pads et cymbales, double pédale</div><div class="acts"><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20louer%20%3A%20Batterie%20%C3%A9lectronique%20Alesis.%20Quelles%20sont%20vos%20disponibilit%C3%A9s%20%3F" target="_blank" rel="noopener">Louer</a><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20un%20devis%20pour%20la%20location%20de%20%3A%20Batterie%20%C3%A9lectronique%20Alesis." target="_blank" rel="noopener">Demander un devis</a></div></div></article><article class="reveal" style="--d:70ms"><button class="shot" type="button" data-nom="Guitare électro-acoustique" data-vues="../assets/vue-guitare-naturelle-1.webp|../assets/vue-guitare-naturelle-2.webp|../assets/vue-guitare-naturelle-3.webp|../assets/vue-guitare-naturelle-4.webp" aria-label="Voir les 4 vues de Guitare électro-acoustique"><div class="im" style="background-image:url('../assets/vue-guitare-naturelle-1.webp')"></div><span class="avail">Disponible</span><span class="vues-n">4 vues</span></button><div class="body"><span class="cat">Guitares</span><h3>Guitare électro-acoustique</h3><div class="ref">Finition naturelle, pan coupé</div><div class="acts"><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20louer%20%3A%20Guitare%20%C3%A9lectro-acoustique.%20Quelles%20sont%20vos%20disponibilit%C3%A9s%20%3F" target="_blank" rel="noopener">Louer</a><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20un%20devis%20pour%20la%20location%20de%20%3A%20Guitare%20%C3%A9lectro-acoustique." target="_blank" rel="noopener">Demander un devis</a></div></div></article><article class="reveal" style="--d:140ms"><button class="shot" type="button" data-nom="Guitare Takamine" data-vues="../assets/vue-guitare-takamine-1.webp|../assets/vue-guitare-takamine-2.webp|../assets/vue-guitare-takamine-3.webp" aria-label="Voir les 3 vues de Guitare Takamine"><div class="im" style="background-image:url('../assets/vue-guitare-takamine-1.webp')"></div><span class="avail">Disponible</span><span class="vues-n">3 vues</span></button><div class="body"><span class="cat">Guitares</span><h3>Guitare Takamine</h3><div class="ref">Électro-acoustique, pan coupé</div><div class="acts"><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20louer%20%3A%20Guitare%20Takamine.%20Quelles%20sont%20vos%20disponibilit%C3%A9s%20%3F" target="_blank" rel="noopener">Louer</a><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20un%20devis%20pour%20la%20location%20de%20%3A%20Guitare%20Takamine." target="_blank" rel="noopener">Demander un devis</a></div></div></article><article class="reveal" style="--d:0ms"><button class="shot" type="button" data-nom="Clavier Yamaha argent" data-vues="../assets/vue-clavier-yamaha-1.webp|../assets/vue-clavier-yamaha-2.webp|../assets/vue-clavier-yamaha-3.webp" aria-label="Voir les 3 vues de Clavier Yamaha argent"><div class="im" style="background-image:url('../assets/vue-clavier-yamaha-1.webp')"></div><span class="avail">Disponible</span><span class="vues-n">3 vues</span></button><div class="body"><span class="cat">Claviers</span><h3>Clavier Yamaha argent</h3><div class="ref">61 touches, sur pied</div><div class="acts"><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20louer%20%3A%20Clavier%20Yamaha%20argent.%20Quelles%20sont%20vos%20disponibilit%C3%A9s%20%3F" target="_blank" rel="noopener">Louer</a><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20un%20devis%20pour%20la%20location%20de%20%3A%20Clavier%20Yamaha%20argent." target="_blank" rel="noopener">Demander un devis</a></div></div></article><article class="reveal" style="--d:70ms"><button class="shot" type="button" data-nom="Basse électrique" data-vues="../assets/vue-basse-1.webp|../assets/vue-basse-2.webp" aria-label="Voir les 2 vues de Basse électrique"><div class="im" style="background-image:url('../assets/vue-basse-1.webp')"></div><span class="avail">Disponible</span><span class="vues-n">2 vues</span></button><div class="body"><span class="cat">Basses</span><h3>Basse électrique</h3><div class="ref">Quatre cordes, finition sunburst</div><div class="acts"><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20louer%20%3A%20Basse%20%C3%A9lectrique.%20Quelles%20sont%20vos%20disponibilit%C3%A9s%20%3F" target="_blank" rel="noopener">Louer</a><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20un%20devis%20pour%20la%20location%20de%20%3A%20Basse%20%C3%A9lectrique." target="_blank" rel="noopener">Demander un devis</a></div></div></article><article class="reveal" style="--d:140ms"><button class="shot" type="button" data-nom="Clavier Yamaha noir" data-vues="../assets/vue-yamaha-noir-1.webp|../assets/vue-yamaha-noir-2.webp|../assets/vue-yamaha-noir-3.webp" aria-label="Voir les 3 vues de Clavier Yamaha noir"><div class="im" style="background-image:url('../assets/vue-yamaha-noir-1.webp')"></div><span class="avail">Disponible</span><span class="vues-n">3 vues</span></button><div class="body"><span class="cat">Claviers</span><h3>Clavier Yamaha noir</h3><div class="ref">61 touches, sur pied</div><div class="acts"><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20louer%20%3A%20Clavier%20Yamaha%20noir.%20Quelles%20sont%20vos%20disponibilit%C3%A9s%20%3F" target="_blank" rel="noopener">Louer</a><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20un%20devis%20pour%20la%20location%20de%20%3A%20Clavier%20Yamaha%20noir." target="_blank" rel="noopener">Demander un devis</a></div></div></article><article class="reveal" style="--d:0ms"><button class="shot" type="button" data-nom="Piano Roland XPS-10x Red" data-vues="../assets/vue-roland-xps10-1.webp|../assets/vue-roland-xps10-2.webp|../assets/vue-roland-xps10-3.webp" aria-label="Voir les 3 vues de Piano Roland XPS-10x Red"><div class="im im--entier" style="background-image:url('../assets/vue-roland-xps10-1.webp')"></div><span class="avail">Disponible</span><span class="vues-n">3 vues</span></button><div class="body"><span class="cat">Claviers</span><h3>Piano Roland XPS-10x Red</h3><div class="ref">Synthétiseur arrangeur, 61 touches</div><div class="acts"><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20louer%20%3A%20Piano%20Roland%20XPS-10x%20Red.%20Quelles%20sont%20vos%20disponibilit%C3%A9s%20%3F" target="_blank" rel="noopener">Louer</a><a href="https://wa.me/212651475341?text=Bonjour%20REATM%20Store%2C%20je%20souhaite%20un%20devis%20pour%20la%20location%20de%20%3A%20Piano%20Roland%20XPS-10x%20Red." target="_blank" rel="noopener">Demander un devis</a></div></div></article></div>
+<div class="prod"><?php foreach ($itemsBySection['location'] as $i => $item) echo store_card($item, $i); ?></div>
 </div>
 </section>
 

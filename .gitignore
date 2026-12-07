@@ -1,0 +1,5 @@
+# Config réelle avec les identifiants de la base de données : jamais commitée.
+inc/config.php
+
+# Photos envoyées depuis le dashboard admin : vivent seulement sur le serveur.
+assets/uploads/
