@@ -22,12 +22,8 @@
   --accent-ink:#fff;
   --accent-glow:rgba(225,27,34,.3);
 }
-/* Instruments publie sur le Store : noir et blanc, comme la page Store elle-même */
-#panel-instruments{--accent:#111111;--accent-2:#000;--accent-ink:#fff;--accent-glow:rgba(17,17,17,.3)}
-/* Événements publie sur Events : la même crème pâle que son accent de marque */
-#panel-events{--accent:#FFE3B8;--accent-2:#f3cf97;--accent-ink:#2b2013;--accent-glow:rgba(255,227,184,.35)}
-.tab.active[data-tab="instruments"]{background:#111;border-color:#111;color:#fff;box-shadow:0 10px 24px rgba(17,17,17,.28)}
-.tab.active[data-tab="events"]{background:#FFE3B8;border-color:#FFE3B8;color:#2b2013;box-shadow:0 10px 24px rgba(255,227,184,.3)}
+/* Un seul accent dans tout le tableau de bord : le rouge signature REATM. */
+.tab.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 10px 24px rgba(225,27,34,.28)}
 
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -44,13 +40,13 @@ button{font-family:inherit}
    pour que l'admin se sente REATM sans dupliquer sa feuille de style. */
 .bg-halos{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--bg)}
 .bg-halos i{
-  position:absolute;border-radius:50%;filter:blur(90px);opacity:.38;
-  animation:derive 26s ease-in-out infinite alternate;
+  position:absolute;border-radius:50%;filter:blur(110px);opacity:.1;
+  animation:derive 34s ease-in-out infinite alternate;
 }
-.bg-halos i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-14vw;background:#e11b22;animation-duration:24s}
-.bg-halos i:nth-child(2){width:38vw;height:38vw;right:-8vw;top:6vw;background:#2563EB;animation-duration:30s;animation-delay:-6s}
-.bg-halos i:nth-child(3){width:40vw;height:40vw;left:18vw;bottom:-18vw;background:#FACC15;opacity:.22;animation-duration:34s;animation-delay:-14s}
-.bg-halos i:nth-child(4){width:30vw;height:30vw;right:14vw;bottom:-10vw;background:#FFE3B8;opacity:.2;animation-duration:22s;animation-delay:-9s}
+.bg-halos i:nth-child(1){width:40vw;height:40vw;left:-10vw;top:-14vw;background:#2a2a2a;animation-duration:30s}
+.bg-halos i:nth-child(2){width:34vw;height:34vw;right:-8vw;top:6vw;background:#1a1a1a;animation-duration:36s;animation-delay:-6s}
+.bg-halos i:nth-child(3){width:36vw;height:36vw;left:18vw;bottom:-18vw;background:#1a1a1a;opacity:.08;animation-duration:40s;animation-delay:-14s}
+.bg-halos i:nth-child(4){width:26vw;height:26vw;right:14vw;bottom:-10vw;background:#2a2a2a;opacity:.08;animation-duration:28s;animation-delay:-9s}
 @keyframes derive{
   0%{transform:translate(0,0) scale(1)}
   100%{transform:translate(6vw,-4vw) scale(1.14)}
@@ -190,8 +186,7 @@ button{font-family:inherit}
 }
 .side-link svg{width:17px;height:17px;flex:0 0 auto}
 .side-link:not(.active):hover{background:rgba(255,255,255,.05);color:#fff}
-.side-link[data-tab="instruments"].active{background:#111;color:#fff}
-.side-link[data-tab="events"].active{background:#FFE3B8;color:#2b2013}
+.side-link.active{background:var(--red);color:#fff}
 .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
 
 .main{flex:1;min-width:0;padding:30px clamp(16px,3vw,44px) 60px}
