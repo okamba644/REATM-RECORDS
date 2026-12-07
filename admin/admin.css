@@ -22,12 +22,8 @@
   --accent-ink:#fff;
   --accent-glow:rgba(225,27,34,.3);
 }
-/* Instruments publie sur le Store : noir et blanc, comme la page Store elle-même */
-#panel-instruments{--accent:#111111;--accent-2:#000;--accent-ink:#fff;--accent-glow:rgba(17,17,17,.3)}
-/* Événements publie sur Events : la même crème pâle que son accent de marque */
-#panel-events{--accent:#FFE3B8;--accent-2:#f3cf97;--accent-ink:#2b2013;--accent-glow:rgba(255,227,184,.35)}
-.tab.active[data-tab="instruments"]{background:#111;border-color:#111;color:#fff;box-shadow:0 10px 24px rgba(17,17,17,.28)}
-.tab.active[data-tab="events"]{background:#FFE3B8;border-color:#FFE3B8;color:#2b2013;box-shadow:0 10px 24px rgba(255,227,184,.3)}
+/* Un seul accent dans tout le tableau de bord : le rouge signature REATM. */
+.tab.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 10px 24px rgba(225,27,34,.28)}
 
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -190,8 +186,7 @@ button{font-family:inherit}
 }
 .side-link svg{width:17px;height:17px;flex:0 0 auto}
 .side-link:not(.active):hover{background:rgba(255,255,255,.05);color:#fff}
-.side-link[data-tab="instruments"].active{background:#111;color:#fff}
-.side-link[data-tab="events"].active{background:#FFE3B8;color:#2b2013}
+.side-link.active{background:var(--red);color:#fff}
 .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
 
 .main{flex:1;min-width:0;padding:30px clamp(16px,3vw,44px) 60px}
