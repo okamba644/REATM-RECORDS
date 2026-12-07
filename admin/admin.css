@@ -44,13 +44,13 @@ button{font-family:inherit}
    pour que l'admin se sente REATM sans dupliquer sa feuille de style. */
 .bg-halos{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--bg)}
 .bg-halos i{
-  position:absolute;border-radius:50%;filter:blur(90px);opacity:.38;
-  animation:derive 26s ease-in-out infinite alternate;
+  position:absolute;border-radius:50%;filter:blur(110px);opacity:.1;
+  animation:derive 34s ease-in-out infinite alternate;
 }
-.bg-halos i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-14vw;background:#e11b22;animation-duration:24s}
-.bg-halos i:nth-child(2){width:38vw;height:38vw;right:-8vw;top:6vw;background:#2563EB;animation-duration:30s;animation-delay:-6s}
-.bg-halos i:nth-child(3){width:40vw;height:40vw;left:18vw;bottom:-18vw;background:#FACC15;opacity:.22;animation-duration:34s;animation-delay:-14s}
-.bg-halos i:nth-child(4){width:30vw;height:30vw;right:14vw;bottom:-10vw;background:#FFE3B8;opacity:.2;animation-duration:22s;animation-delay:-9s}
+.bg-halos i:nth-child(1){width:40vw;height:40vw;left:-10vw;top:-14vw;background:#2a2a2a;animation-duration:30s}
+.bg-halos i:nth-child(2){width:34vw;height:34vw;right:-8vw;top:6vw;background:#1a1a1a;animation-duration:36s;animation-delay:-6s}
+.bg-halos i:nth-child(3){width:36vw;height:36vw;left:18vw;bottom:-18vw;background:#1a1a1a;opacity:.08;animation-duration:40s;animation-delay:-14s}
+.bg-halos i:nth-child(4){width:26vw;height:26vw;right:14vw;bottom:-10vw;background:#2a2a2a;opacity:.08;animation-duration:28s;animation-delay:-9s}
 @keyframes derive{
   0%{transform:translate(0,0) scale(1)}
   100%{transform:translate(6vw,-4vw) scale(1.14)}
