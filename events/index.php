@@ -391,7 +391,9 @@ function event_block(array $e): string {
 <dialog id="registerDialog" class="reg-dialog">
   <form id="registerForm" method="dialog">
     <button type="button" class="reg-close" id="registerClose" aria-label="Fermer">&times;</button>
+    <span class="reg-accent" aria-hidden="true"></span>
     <h3 id="registerTitle">S'inscrire</h3>
+    <p class="reg-sub">On te recontacte pour confirmer ta présence.</p>
     <input type="hidden" name="event_id" id="registerEventId" value=""/>
     <input type="text" name="site_web" class="reg-trap" tabindex="-1" autocomplete="off"/>
     <label>Nom complet<input type="text" name="nom" required/></label>
@@ -403,17 +405,39 @@ function event_block(array $e): string {
   </form>
 </dialog>
 <style>
-.reg-dialog{border:none;border-radius:18px;padding:0;max-width:420px;width:92vw;background:#0d0d0d;color:#fff}
-.reg-dialog::backdrop{background:rgba(0,0,0,.6)}
-.reg-dialog form{padding:28px;display:flex;flex-direction:column;gap:14px;position:relative}
-.reg-dialog h3{margin:0 0 4px;font-size:22px;font-weight:800}
-.reg-dialog label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:rgba(255,255,255,.7)}
-.reg-dialog input,.reg-dialog textarea{font:inherit;padding:11px 13px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff}
+.reg-dialog{
+  margin:auto;border:none;border-radius:20px;padding:0;max-width:440px;width:92vw;
+  background:#0d0d0d;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.55);
+  animation:regIn .25s cubic-bezier(.16,1,.3,1);
+}
+@keyframes regIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+.reg-dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
+.reg-dialog form{padding:30px;display:flex;flex-direction:column;gap:16px;position:relative;max-height:86vh;overflow-y:auto}
+.reg-accent{display:block;width:38px;height:4px;border-radius:3px;background:var(--acc);margin-bottom:2px}
+.reg-dialog h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px}
+.reg-dialog .reg-sub{margin:0;font-size:12.5px;color:rgba(255,255,255,.55)}
+.reg-dialog label{display:flex;flex-direction:column;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.reg-dialog input,.reg-dialog textarea{
+  font:inherit;font-size:14px;font-weight:500;text-transform:none;letter-spacing:normal;padding:12px 14px;
+  border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;
+  transition:border-color .25s ease,background-color .25s ease,box-shadow .25s ease;
+}
+.reg-dialog textarea{resize:vertical;min-height:64px}
+.reg-dialog input::placeholder,.reg-dialog textarea::placeholder{color:rgba(255,255,255,.3)}
+.reg-dialog input:focus,.reg-dialog textarea:focus{
+  outline:none;border-color:var(--acc);background:rgba(255,255,255,.07);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--acc) 25%, transparent);
+}
 .reg-dialog .reg-trap{position:absolute;left:-9999px;width:1px;height:1px}
-.reg-close{position:absolute;top:14px;right:14px;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer}
-.reg-feedback{font-size:13px;padding:10px 12px;border-radius:8px}
+.reg-close{position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.06);
+  border:0;color:#fff;font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;
+  transition:background-color .2s ease,transform .2s ease}
+.reg-close:hover{background:rgba(255,255,255,.14);transform:rotate(90deg)}
+.reg-feedback{font-size:13px;padding:11px 13px;border-radius:9px}
 .reg-feedback.ok{background:rgba(74,222,128,.15);color:#4ade80}
 .reg-feedback.err{background:rgba(225,27,34,.15);color:#e11b22}
+.reg-dialog .btn-acc{margin-top:4px;transition:transform .2s ease,box-shadow .2s ease}
+.reg-dialog .btn-acc:hover{transform:translateY(-2px)}
 </style>
 <script>
 (function(){
