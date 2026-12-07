@@ -284,6 +284,7 @@ html[data-theme="dark"] .ac-cta{background:#0D1117;color:#fff}
 <div class="wrap phero-inner">
 <h1 class="ph-anim reveal-raw"><span class="l"><i>Learn.</i></span><span class="l"><i>Create.</i></span><span class="l"><i><em>Master.</em></i></span></h1>
 <p class="sub ph-anim ph-anim--sub reveal-raw">Développez votre talent et révélez votre potentiel. Trois pôles pour vous accompagner : la formation musicale, la bibliothèque de ressources et la formation média.</p>
+<button type="button" class="btn btn-acc reveal-raw" id="openEnrollBtn" style="margin-top:22px">S'inscrire à l'Academy <i class="fas fa-arrow-right"></i></button>
 
 </div>
 <div class="ph-side">
@@ -393,6 +394,107 @@ html[data-theme="dark"] .ac-cta{background:#0D1117;color:#fff}
     en.forEach(function(e){if(e.isIntersecting){el.classList.add('in');io.disconnect();}});
   },{threshold:.35});
   io.observe(el);
+})();
+</script>
+
+<dialog id="enrollDialog" class="reg-dialog">
+  <form id="enrollForm" method="dialog">
+    <button type="button" class="reg-close" id="enrollClose" aria-label="Fermer">&times;</button>
+    <h3>S'inscrire à l'Academy</h3>
+    <input type="text" name="site_web" class="reg-trap" tabindex="-1" autocomplete="off"/>
+    <label>Prénom<input type="text" name="prenom" required/></label>
+    <label>Nom<input type="text" name="nom" required/></label>
+    <label>E-mail<input type="email" name="email" required/></label>
+    <label>Téléphone<input type="tel" name="telephone"/></label>
+    <label>Formation souhaitée
+      <select name="formation" required>
+        <option value="" disabled selected>Choisir une formation</option>
+        <optgroup label="Formation musicale">
+          <option value="Guitare">Guitare</option>
+          <option value="Batterie">Batterie</option>
+          <option value="Piano">Piano</option>
+          <option value="Voix">Voix</option>
+        </optgroup>
+        <optgroup label="Formation média">
+          <option value="Canva">Canva</option>
+          <option value="Photoshop">Photoshop</option>
+          <option value="CapCut et montage vidéo">CapCut et montage vidéo</option>
+          <option value="Traitement photo">Traitement photo</option>
+        </optgroup>
+      </select>
+    </label>
+    <label>Durée souhaitée
+      <select name="duree" required>
+        <option value="" disabled selected>Choisir une durée</option>
+        <option value="1 mois">1 mois</option>
+        <option value="3 mois">3 mois</option>
+        <option value="6 mois">6 mois</option>
+        <option value="1 an">1 an</option>
+      </select>
+    </label>
+    <div class="reg-feedback" id="enrollFeedback" hidden></div>
+    <button type="submit" class="btn btn-acc" id="enrollSubmit">Envoyer <i class="fas fa-arrow-right"></i></button>
+  </form>
+</dialog>
+<style>
+.reg-dialog{border:none;border-radius:18px;padding:0;max-width:420px;width:92vw;background:#0d0d0d;color:#fff}
+.reg-dialog::backdrop{background:rgba(0,0,0,.6)}
+.reg-dialog form{padding:28px;display:flex;flex-direction:column;gap:14px;position:relative;max-height:86vh;overflow-y:auto}
+.reg-dialog h3{margin:0 0 4px;font-size:22px;font-weight:800}
+.reg-dialog label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:rgba(255,255,255,.7)}
+.reg-dialog input,.reg-dialog select{font:inherit;padding:11px 13px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff}
+.reg-dialog select option{color:#111}
+.reg-dialog .reg-trap{position:absolute;left:-9999px;width:1px;height:1px}
+.reg-close{position:absolute;top:14px;right:14px;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.reg-feedback{font-size:13px;padding:10px 12px;border-radius:8px}
+.reg-feedback.ok{background:rgba(74,222,128,.15);color:#4ade80}
+.reg-feedback.err{background:rgba(225,27,34,.15);color:#e11b22}
+</style>
+<script>
+(function(){
+  var openBtn = document.getElementById('openEnrollBtn');
+  if (!openBtn) return;
+  var dialog = document.getElementById('enrollDialog');
+  var form = document.getElementById('enrollForm');
+  var feedback = document.getElementById('enrollFeedback');
+  var submitBtn = document.getElementById('enrollSubmit');
+
+  openBtn.addEventListener('click', function(){
+    form.reset();
+    feedback.hidden = true;
+    feedback.className = 'reg-feedback';
+    dialog.showModal();
+  });
+  document.getElementById('enrollClose').addEventListener('click', function(){ dialog.close(); });
+  dialog.addEventListener('click', function(e){ if (e.target === dialog) dialog.close(); });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    submitBtn.disabled = true;
+    var data = new FormData(form);
+    data.append('action', 'create');
+    fetch('../api/academy_enrollments.php', { method: 'POST', body: data })
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, body: j }; }); })
+      .then(function(res){
+        submitBtn.disabled = false;
+        feedback.hidden = false;
+        if (res.ok && res.body.ok) {
+          feedback.className = 'reg-feedback ok';
+          feedback.textContent = 'Merci ! Votre inscription est bien prise en compte.';
+          form.reset();
+          setTimeout(function(){ dialog.close(); }, 1600);
+        } else {
+          feedback.className = 'reg-feedback err';
+          feedback.textContent = res.body.error || 'Une erreur est survenue, merci de réessayer.';
+        }
+      })
+      .catch(function(){
+        submitBtn.disabled = false;
+        feedback.hidden = false;
+        feedback.className = 'reg-feedback err';
+        feedback.textContent = 'Connexion impossible, merci de réessayer.';
+      });
+  });
 })();
 </script>
 </body>

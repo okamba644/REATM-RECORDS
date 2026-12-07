@@ -1,13 +1,14 @@
 (function () {
   'use strict';
 
-  var gate = document.getElementById('gate'); // n'existe plus dans le markup, gardé pour sécurité
   var dash = document.getElementById('dash');
 
   // ===================== session =====================
   fetch('../api/me.php').then(function (r) { return r.json(); }).then(function (j) {
     if (!j.authenticated) { location.replace('index.html'); return; }
     dash.hidden = false;
+    var emailEl = document.getElementById('tbProfileEmail');
+    if (emailEl && j.email) emailEl.textContent = '— ' + j.email;
     loadCatalogue();
     loadEvents();
   }).catch(function () { location.replace('index.html'); });
@@ -31,8 +32,9 @@
     }, 4200);
   }
 
-  function logRow(kind, titre, detail) {
-    var log = document.getElementById('log');
+  function logRow(targetId, kind, titre, detail) {
+    var log = document.getElementById(targetId);
+    if (!log) return;
     var empty = log.querySelector('.log-empty');
     if (empty) empty.remove();
     var row = document.createElement('div');
@@ -49,11 +51,31 @@
     });
   }
 
+  function fmtDate(s) {
+    if (!s) return '—';
+    var d = new Date(s.replace(' ', 'T'));
+    if (isNaN(d.getTime())) return s;
+    return d.toLocaleDateString('fr-FR');
+  }
+  function fmtDateTime(s) {
+    if (!s) return '—';
+    var d = new Date(s.replace(' ', 'T'));
+    if (isNaN(d.getTime())) return s;
+    return d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+
   var SVG_TRASH = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2m-7 0 1 13a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SVG_EDIT = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  var SVG_EYE = '<svg viewBox="0 0 24 24" fill="none"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg>';
 
   function iconeBouton(titre) {
-    return '<button type="button" class="edit" title="Modifier ' + titre + '" aria-label="Modifier ' + titre + '">' +
-      '<svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>' +
+    return '<button type="button" class="edit" title="Modifier ' + titre + '" aria-label="Modifier ' + titre + '">' + SVG_EDIT + '</button>' +
+      '<button type="button" class="del" title="Supprimer ' + titre + '" aria-label="Supprimer ' + titre + '">' + SVG_TRASH + '</button>';
+  }
+
+  function iconesInscrit(titre) {
+    return '<button type="button" class="view" title="Voir ' + titre + '" aria-label="Voir ' + titre + '">' + SVG_EYE + '</button>' +
+      '<button type="button" class="edit" title="Modifier ' + titre + '" aria-label="Modifier ' + titre + '">' + SVG_EDIT + '</button>' +
       '<button type="button" class="del" title="Supprimer ' + titre + '" aria-label="Supprimer ' + titre + '">' + SVG_TRASH + '</button>';
   }
 
@@ -69,30 +91,75 @@
     setTimeout(function () { btn.classList.remove('confirm'); btn.innerHTML = prev; }, 2600);
   }
 
+  var ETAT_LABELS = { disponible: 'Disponible', reserve: 'Réservé', maintenance: 'Maintenance' };
+  var STATUT_LABELS = { en_attente: 'En attente', confirme: 'Confirmé', annule: 'Annulé' };
+
+  function buildEtatSelect(cssClass, value, labels) {
+    var opts = Object.keys(labels).map(function (k) {
+      return '<option value="' + k + '"' + (k === value ? ' selected' : '') + '>' + labels[k] + '</option>';
+    }).join('');
+    return '<select class="etat-select ' + cssClass + ' v-' + value + '">' + opts + '</select>';
+  }
+
+  // ===================== CSV =====================
+  function csvField(v) {
+    v = String(v == null ? '' : v);
+    if (/[",\n;]/.test(v)) return '"' + v.replace(/"/g, '""') + '"';
+    return v;
+  }
+  function downloadCsv(filename, headers, rows) {
+    var lines = [headers.map(csvField).join(',')];
+    rows.forEach(function (r) { lines.push(r.map(csvField).join(',')); });
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  // ===================== détail (lecture) =====================
+  var detailDialog = document.getElementById('detailDialog');
+  document.getElementById('detailClose').addEventListener('click', function () { detailDialog.close(); });
+  detailDialog.addEventListener('click', function (e) { if (e.target === detailDialog) detailDialog.close(); });
+  function openDetail(title, rows) {
+    document.getElementById('detailTitle').textContent = title;
+    var el = document.getElementById('detailRows');
+    el.innerHTML = '';
+    rows.forEach(function (pair) {
+      var row = document.createElement('div'); row.className = 'dd-row';
+      row.innerHTML = '<span></span><span></span>';
+      row.children[0].textContent = pair[0];
+      row.children[1].textContent = pair[1] || '—';
+      el.appendChild(row);
+    });
+    detailDialog.showModal();
+  }
+
   // ===================== onglets =====================
-  document.querySelectorAll('.side-link').forEach(function (link) {
+  document.querySelectorAll('.tb-tab').forEach(function (link) {
     link.addEventListener('click', function () {
-      document.querySelectorAll('.side-link').forEach(function (l) { l.classList.remove('active'); });
+      document.querySelectorAll('.tb-tab').forEach(function (l) { l.classList.remove('active'); });
       document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
       link.classList.add('active');
       var tab = link.getAttribute('data-tab');
       document.getElementById('panel-' + tab).classList.add('active');
       var titles = { instruments: 'Instruments', events: 'Événements', registrations: 'Inscrits', settings: 'Paramètres' };
       var leads = {
-        instruments: 'Chaque publication part directement sur <b>REATM RECORDS</b> — visible sur le site en quelques minutes.',
+        instruments: 'Gestion et publication des instruments et équipements sur <b>REATM RECORDS</b>.',
         events: 'Chaque publication part directement sur <b>REATM RECORDS</b> — visible sur le site en quelques minutes.',
-        registrations: 'Les personnes inscrites depuis le site, les plus récentes en premier.',
+        registrations: 'Suivi des participants et demandes d\'inscription, événements et Academy confondus.',
         settings: 'Ton mot de passe et les comptes qui ont accès à ce tableau de bord.',
       };
       document.getElementById('mainTitle').textContent = titles[tab] || '';
       document.getElementById('mainLead').innerHTML = leads[tab] || '';
-      if (tab === 'registrations') loadRegistrations();
+      if (tab === 'registrations') loadInscrits();
       if (tab === 'settings') loadAdmins();
     });
   });
 
   // ===================== zones de dépôt de fichiers =====================
-  function wireDrop(dropId, inputId, previewsId, multiple) {
+  function wireDrop(dropId, inputId, previewsId, multiple, onChange) {
     var drop = document.getElementById(dropId), input = document.getElementById(inputId), previews = document.getElementById(previewsId);
     var files = [];
     function render() {
@@ -104,6 +171,7 @@
         chip.querySelector('button').addEventListener('click', function () { files.splice(i, 1); render(); });
         previews.appendChild(chip);
       });
+      if (onChange) onChange();
     }
     drop.addEventListener('click', function () { input.click(); });
     drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
@@ -125,7 +193,7 @@
   }
 
   var instDrop = wireDrop('instDrop', 'instFiles', 'instPreviews', true);
-  var evtDrop = wireDrop('evtDrop', 'evtFiles', 'evtPreviews', false);
+  var evtDrop = wireDrop('evtDrop', 'evtFiles', 'evtPreviews', false, function () { updateEvtPreview(); });
 
   function renderExistingChips(containerId, photos, onRemove) {
     var el = document.getElementById(containerId);
@@ -154,6 +222,7 @@
   // ===================== formulaire Instruments =====================
   var instEditId = null;
   var instRemovePhotoIds = [];
+  var instItemsAll = [];
 
   function resetInstForm() {
     document.getElementById('instForm').reset();
@@ -166,6 +235,7 @@
     document.getElementById('instSubmitLabel').textContent = 'Publier sur le site';
     document.querySelectorAll('#instSeg button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-val') === 'achat'); });
     instSection = 'achat';
+    document.getElementById('instEtat').value = 'disponible';
   }
 
   document.getElementById('instCancelEdit').addEventListener('click', resetInstForm);
@@ -183,6 +253,7 @@
     fd.append('nom', nom);
     fd.append('categorie', document.getElementById('instCat').value.trim());
     fd.append('reference', document.getElementById('instRef').value.trim());
+    fd.append('etat', document.getElementById('instEtat').value);
     if (instRemovePhotoIds.length) fd.append('remove_photo_ids', JSON.stringify(instRemovePhotoIds));
     instDrop.getFiles().forEach(function (f) { fd.append('photos[]', f); });
 
@@ -193,7 +264,7 @@
         btn.classList.remove('is-loading'); btn.disabled = false;
         if (!res.ok) { toast('err', res.body.error || 'Échec de la publication.'); return; }
         toast('ok', instEditId ? 'Instrument mis à jour.' : 'Instrument publié.');
-        logRow('ok', nom, instEditId ? 'Modifié' : 'Ajouté au catalogue');
+        logRow('instLog', 'ok', nom, instEditId ? 'Modifié' : 'Ajouté au catalogue');
         resetInstForm();
         loadCatalogue();
       })
@@ -210,6 +281,7 @@
     document.getElementById('instNom').value = item.nom;
     document.getElementById('instCat').value = item.categorie;
     document.getElementById('instRef').value = item.reference;
+    document.getElementById('instEtat').value = item.etat || 'disponible';
     document.querySelectorAll('#instSeg button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-val') === item.section); });
     instSection = item.section;
     instDrop.reset();
@@ -227,9 +299,74 @@
       .then(function (j) {
         if (j.error) throw new Error(j.error);
         toast('ok', 'Instrument supprimé.');
-        logRow('del', item.nom, 'Retiré du catalogue');
+        logRow('instLog', 'del', item.nom, 'Retiré du catalogue');
         loadCatalogue();
       });
+  }
+
+  function changerEtatFiche(item, nouvelEtat) {
+    var fd = new FormData(); fd.append('action', 'set_etat'); fd.append('id', item.id); fd.append('etat', nouvelEtat);
+    return fetch('../api/store_items.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.error) throw new Error(j.error);
+        toast('ok', 'État mis à jour.');
+        logRow('instLog', 'ok', item.nom, 'État → ' + (ETAT_LABELS[nouvelEtat] || nouvelEtat));
+        loadCatalogue();
+      });
+  }
+
+  function renderInstGrid() {
+    var list = document.getElementById('instList');
+    var q = document.getElementById('instSearch').value.trim().toLowerCase();
+    var fEtat = document.getElementById('instFilterEtat').value;
+    var fSection = document.getElementById('instFilterSection').value;
+
+    var filtered = instItemsAll.filter(function (it) {
+      if (fEtat && (it.etat || 'disponible') !== fEtat) return false;
+      if (fSection && it.section !== fSection) return false;
+      if (q && (it.nom + ' ' + it.categorie).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+
+    list.innerHTML = '';
+    if (!filtered.length) { list.innerHTML = '<div class="cat-loading">Aucun instrument ne correspond.</div>'; return; }
+    filtered.forEach(function (it) {
+      var card = document.createElement('div'); card.className = 'inst-card';
+      var vignette = it.photos && it.photos[0]
+        ? '<div class="ic-th" style="background-image:url(\'../' + it.photos[0] + '\')"></div>'
+        : '<div class="ic-th"><i class="fas fa-music"></i></div>';
+      card.innerHTML = vignette +
+        '<div class="ic-body"><div class="ic-top"><span class="ic-nom"></span></div><span class="ic-cat"></span>' +
+        '<div class="ic-foot"><span class="ic-tag"></span><span class="ic-etat"></span></div>' +
+        '<div class="ic-foot" style="margin-top:10px"><span class="acts2"></span></div></div>';
+      card.querySelector('.ic-nom').textContent = it.nom;
+      card.querySelector('.ic-cat').textContent = it.categorie || '—';
+      card.querySelector('.ic-tag').textContent = it.section === 'achat' ? 'Achat' : 'Location';
+      card.querySelector('.ic-etat').innerHTML = buildEtatSelect('inst-etat', it.etat || 'disponible', ETAT_LABELS);
+      card.querySelector('.acts2').innerHTML = iconeBouton(it.nom);
+      card.querySelector('.etat-select').addEventListener('change', function (ev) {
+        var val = ev.target.value;
+        card.classList.add('is-busy');
+        changerEtatFiche(it, val).catch(function (e) { toast('err', e.message); }).finally(function () { card.classList.remove('is-busy'); });
+      });
+      card.querySelector('.acts2 .edit').addEventListener('click', function () { entrerEditionFiche(it); });
+      card.querySelector('.acts2 .del').addEventListener('click', function (e) {
+        armerConfirmation(e.currentTarget, function () { card.classList.add('is-busy'); return supprimerFiche(it); });
+      });
+      list.appendChild(card);
+    });
+  }
+
+  function updateInstStats() {
+    var total = instItemsAll.length;
+    var dispo = instItemsAll.filter(function (it) { return (it.etat || 'disponible') === 'disponible'; }).length;
+    var reserve = instItemsAll.filter(function (it) { return it.etat === 'reserve'; }).length;
+    var maint = instItemsAll.filter(function (it) { return it.etat === 'maintenance'; }).length;
+    document.getElementById('instStatTotal').textContent = total;
+    document.getElementById('instStatDispo').textContent = dispo;
+    document.getElementById('instStatReserve').textContent = reserve;
+    document.getElementById('instStatMaint').textContent = maint;
   }
 
   function loadCatalogue() {
@@ -237,35 +374,53 @@
     fetch('../api/store_items.php?action=list')
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        var items = j.items || [];
-        list.innerHTML = '';
-        if (!items.length) { list.innerHTML = '<div class="cat-loading">Catalogue vide.</div>'; return; }
-        items.forEach(function (it) {
-          var row = document.createElement('div'); row.className = 'cat-item';
-          var vignette = it.photos && it.photos[0]
-            ? '<span class="th" style="background-image:url(\'../' + it.photos[0] + '\')"></span>'
-            : '<span class="th th-icon"><i class="fas fa-music"></i></span>';
-          row.innerHTML = vignette + '<span class="tx"><b></b><span></span></span><span class="tag"></span><span class="acts2"></span>';
-          row.querySelector('.tx b').textContent = it.nom;
-          row.querySelector('.tx span').textContent = it.categorie;
-          row.querySelector('.tag').textContent = it.section === 'achat' ? 'Achat' : 'Location';
-          row.querySelector('.acts2').innerHTML = iconeBouton(it.nom);
-          row.querySelector('.acts2 .edit').addEventListener('click', function () { entrerEditionFiche(it); });
-          row.querySelector('.acts2 .del').addEventListener('click', function (e) {
-            armerConfirmation(e.currentTarget, function () { row.classList.add('is-busy'); return supprimerFiche(it); });
-          });
-          list.appendChild(row);
-        });
+        instItemsAll = j.items || [];
+        updateInstStats();
+        renderInstGrid();
       })
       .catch(function (err) { list.innerHTML = '<div class="cat-loading">Lecture impossible : ' + escHtml(err.message) + '</div>'; });
   }
 
+  ['instSearch', 'instFilterEtat', 'instFilterSection'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', renderInstGrid);
+    document.getElementById(id).addEventListener('change', renderInstGrid);
+  });
+
   // ===================== formulaire Événements =====================
   var evtEditId = null;
+  var evtCurrentPhoto = '';
+
+  function updateEvtPreview() {
+    var titre = document.getElementById('evtTitre').value.trim();
+    var tag = document.getElementById('evtTag').value.trim();
+    var etat = document.getElementById('evtEtat').value.trim();
+    var desc = document.getElementById('evtDesc').value.trim();
+    var bouton = document.getElementById('evtBouton').value.trim();
+    document.getElementById('evtPvTitle').textContent = titre || 'Nom de l’événement';
+    document.getElementById('evtPvTag').textContent = tag || 'À venir';
+    document.getElementById('evtPvEtat').textContent = etat || 'Coming soon — date à venir';
+    document.getElementById('evtPvDesc').textContent = desc || 'La description apparaîtra ici.';
+    document.getElementById('evtPvBtn').textContent = bouton || 'Être prévenu';
+
+    var photoEl = document.getElementById('evtPvPhoto');
+    var files = evtDrop.getFiles();
+    if (files[0]) {
+      photoEl.style.backgroundImage = "url('" + URL.createObjectURL(files[0]) + "')";
+      photoEl.textContent = '';
+    } else if (evtCurrentPhoto) {
+      photoEl.style.backgroundImage = "url('../" + evtCurrentPhoto + "')";
+      photoEl.textContent = '';
+    } else {
+      photoEl.style.backgroundImage = '';
+      photoEl.textContent = "Pas d'affiche";
+    }
+  }
+  document.getElementById('evtForm').addEventListener('input', updateEvtPreview);
 
   function resetEvtForm() {
     document.getElementById('evtForm').reset();
     evtEditId = null;
+    evtCurrentPhoto = '';
     evtDrop.reset();
     renderExistingChips('evtExisting', [], function () {});
     document.getElementById('evtEditBanner').hidden = true;
@@ -273,6 +428,7 @@
     document.getElementById('evtSubmitLabel').textContent = 'Publier sur le site';
     document.getElementById('evtBouton').value = 'Être prévenu';
     document.getElementById('evtInscriptionActive').checked = false;
+    updateEvtPreview();
   }
 
   document.getElementById('evtCancelEdit').addEventListener('click', resetEvtForm);
@@ -302,7 +458,7 @@
         btn.classList.remove('is-loading'); btn.disabled = false;
         if (!res.ok) { toast('err', res.body.error || 'Échec de la publication.'); return; }
         toast('ok', evtEditId ? 'Événement mis à jour.' : 'Événement publié.');
-        logRow('ok', nom, evtEditId ? 'Modifié' : 'Ajouté aux prestations internes');
+        logRow('evtLog', 'ok', nom, evtEditId ? 'Modifié' : 'Ajouté aux prestations internes');
         resetEvtForm();
         loadEvents();
       })
@@ -311,6 +467,7 @@
 
   function entrerEditionEvt(item) {
     evtEditId = item.id;
+    evtCurrentPhoto = item.photo || '';
     document.getElementById('evtEditBanner').hidden = false;
     document.getElementById('evtEditNom').textContent = item.nom;
     document.getElementById('evtTitleLabel').textContent = 'Modifier un événement';
@@ -322,7 +479,8 @@
     document.getElementById('evtBouton').value = item.bouton_texte;
     document.getElementById('evtInscriptionActive').checked = !!(item.inscription_active | 0);
     evtDrop.reset();
-    renderExistingChips('evtExisting', item.photo ? [item.photo] : [], function () {});
+    renderExistingChips('evtExisting', item.photo ? [item.photo] : [], function () { evtCurrentPhoto = ''; updateEvtPreview(); });
+    updateEvtPreview();
     document.getElementById('evtForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -333,7 +491,7 @@
       .then(function (j) {
         if (j.error) throw new Error(j.error);
         toast('ok', 'Événement supprimé.');
-        logRow('del', item.nom, 'Retiré des prestations internes');
+        logRow('evtLog', 'del', item.nom, 'Retiré des prestations internes');
         loadEvents();
       });
   }
@@ -363,43 +521,270 @@
       .catch(function (err) { list.innerHTML = '<div class="cat-loading">Lecture impossible : ' + escHtml(err.message) + '</div>'; });
   }
 
-  // ===================== Inscrits =====================
-  function supprimerInscrit(item, row) {
+  // ===================== Inscrits : Événements + Academy =====================
+  var regItemsAll = [];
+  var acaItemsAll = [];
+  var regFiltered = [];
+  var acaFiltered = [];
+
+  function populateDistinct(selectId, values) {
+    var sel = document.getElementById(selectId);
+    var current = sel.value;
+    var distinct = Array.from(new Set(values.filter(Boolean)));
+    sel.innerHTML = '<option value="">' + sel.options[0].textContent + '</option>' +
+      distinct.map(function (v) { return '<option value="' + escHtml(v) + '">' + escHtml(v) + '</option>'; }).join('');
+    if (distinct.indexOf(current) !== -1) sel.value = current;
+  }
+
+  function supprimerInscrit(api, item, reload) {
     var fd = new FormData(); fd.append('action', 'delete'); fd.append('id', item.id);
-    return fetch('../api/registrations.php', { method: 'POST', body: fd })
+    return fetch(api, { method: 'POST', body: fd })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (j.error) throw new Error(j.error);
         toast('ok', 'Inscription supprimée.');
-        row.remove();
+        reload();
       });
   }
 
-  function loadRegistrations() {
-    var list = document.getElementById('regList');
-    list.innerHTML = '<div class="cat-loading">Chargement…</div>';
-    fetch('../api/registrations.php?action=list')
+  function changerStatutInscrit(api, item, statut, reload) {
+    var fd = new FormData(); fd.append('action', 'set_statut'); fd.append('id', item.id); fd.append('statut', statut);
+    return fetch(api, { method: 'POST', body: fd })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        var items = j.items || [];
-        list.innerHTML = '';
-        if (!items.length) { list.innerHTML = '<div class="cat-loading">Aucune inscription pour l’instant.</div>'; return; }
-        items.forEach(function (it) {
-          var row = document.createElement('div'); row.className = 'cat-item';
-          var sousTitre = [it.email, it.telephone].filter(Boolean).join(' · ') + (it.event_nom ? ' — ' + it.event_nom : '');
-          row.innerHTML = '<span class="th th-icon"><i class="fas fa-user"></i></span>' +
-            '<span class="tx"><b></b><span></span></span><span class="acts2"></span>';
-          row.querySelector('.tx b').textContent = it.nom;
-          row.querySelector('.tx span').textContent = sousTitre;
-          row.querySelector('.acts2').innerHTML = '<button type="button" class="del" title="Supprimer" aria-label="Supprimer">' + SVG_TRASH + '</button>';
-          row.querySelector('.acts2 .del').addEventListener('click', function (e) {
-            armerConfirmation(e.currentTarget, function () { row.classList.add('is-busy'); return supprimerInscrit(it, row); });
-          });
-          list.appendChild(row);
-        });
-      })
-      .catch(function (err) { list.innerHTML = '<div class="cat-loading">Lecture impossible : ' + escHtml(err.message) + '</div>'; });
+        if (j.error) throw new Error(j.error);
+        toast('ok', 'Statut mis à jour.');
+        reload();
+      });
   }
+
+  function renderRegTable() {
+    var tbody = document.getElementById('regTableBody');
+    var q = document.getElementById('regSearch').value.trim().toLowerCase();
+    var fEvent = document.getElementById('regFilterEvent').value;
+    var fStatut = document.getElementById('regFilterStatut').value;
+
+    regFiltered = regItemsAll.filter(function (it) {
+      if (fEvent && it.event_nom !== fEvent) return false;
+      if (fStatut && (it.statut || 'en_attente') !== fStatut) return false;
+      if (q && (it.nom + ' ' + it.email + ' ' + (it.telephone || '')).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+
+    tbody.innerHTML = '';
+    if (!regFiltered.length) { tbody.innerHTML = '<tr><td colspan="6" class="table-empty">Aucune inscription ne correspond.</td></tr>'; return; }
+    regFiltered.forEach(function (it) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td class="td-part"><b></b></td><td class="td-part"><b></b><span></span></td><td></td><td></td><td class="td-statut"></td><td><div class="td-acts"></div></td>';
+      tr.children[0].querySelector('b').textContent = it.nom;
+      tr.children[1].querySelector('b').textContent = it.email;
+      tr.children[1].querySelector('span').textContent = it.telephone || '';
+      tr.children[2].textContent = it.event_nom || '—';
+      tr.children[3].textContent = fmtDate(it.created_at);
+      tr.children[4].innerHTML = buildEtatSelect('reg-statut', it.statut || 'en_attente', STATUT_LABELS);
+      tr.querySelector('.td-acts').innerHTML = iconesInscrit(it.nom);
+
+      tr.querySelector('.etat-select').addEventListener('change', function (ev) {
+        tr.classList.add('is-busy');
+        changerStatutInscrit('../api/registrations.php', it, ev.target.value, loadInscrits).catch(function (e) { toast('err', e.message); tr.classList.remove('is-busy'); });
+      });
+      tr.querySelector('.view').addEventListener('click', function () {
+        openDetail('Inscription — ' + it.nom, [
+          ['Nom complet', it.nom], ['E-mail', it.email], ['Téléphone', it.telephone],
+          ['Événement', it.event_nom], ['Message', it.message], ['Statut', STATUT_LABELS[it.statut || 'en_attente']],
+          ['Inscrit le', fmtDateTime(it.created_at)],
+        ]);
+      });
+      tr.querySelector('.edit').addEventListener('click', function () { ouvrirEditionReg(it); });
+      tr.querySelector('.del').addEventListener('click', function (e) {
+        armerConfirmation(e.currentTarget, function () { tr.classList.add('is-busy'); return supprimerInscrit('../api/registrations.php', it, loadInscrits); });
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderAcaTable() {
+    var tbody = document.getElementById('acaTableBody');
+    var q = document.getElementById('acaSearch').value.trim().toLowerCase();
+    var fFormation = document.getElementById('acaFilterFormation').value;
+    var fStatut = document.getElementById('acaFilterStatut').value;
+
+    acaFiltered = acaItemsAll.filter(function (it) {
+      if (fFormation && it.formation !== fFormation) return false;
+      if (fStatut && (it.statut || 'en_attente') !== fStatut) return false;
+      if (q && (it.prenom + ' ' + it.nom + ' ' + it.email + ' ' + (it.telephone || '')).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+
+    tbody.innerHTML = '';
+    if (!acaFiltered.length) { tbody.innerHTML = '<tr><td colspan="6" class="table-empty">Aucune inscription ne correspond.</td></tr>'; return; }
+    acaFiltered.forEach(function (it) {
+      var nomComplet = it.prenom + ' ' + it.nom;
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td class="td-part"><b></b></td><td class="td-part"><b></b><span></span></td><td></td><td></td><td class="td-statut"></td><td><div class="td-acts"></div></td>';
+      tr.children[0].querySelector('b').textContent = nomComplet;
+      tr.children[1].querySelector('b').textContent = it.email;
+      tr.children[1].querySelector('span').textContent = it.telephone || '';
+      tr.children[2].textContent = (it.formation || '—') + (it.duree ? ' · ' + it.duree : '');
+      tr.children[3].textContent = fmtDate(it.created_at);
+      tr.children[4].innerHTML = buildEtatSelect('aca-statut', it.statut || 'en_attente', STATUT_LABELS);
+      tr.querySelector('.td-acts').innerHTML = iconesInscrit(nomComplet);
+
+      tr.querySelector('.etat-select').addEventListener('change', function (ev) {
+        tr.classList.add('is-busy');
+        changerStatutInscrit('../api/academy_enrollments.php', it, ev.target.value, loadInscrits).catch(function (e) { toast('err', e.message); tr.classList.remove('is-busy'); });
+      });
+      tr.querySelector('.view').addEventListener('click', function () {
+        openDetail('Inscription Academy — ' + nomComplet, [
+          ['Prénom', it.prenom], ['Nom', it.nom], ['E-mail', it.email], ['Téléphone', it.telephone],
+          ['Formation souhaitée', it.formation], ['Durée souhaitée', it.duree], ['Statut', STATUT_LABELS[it.statut || 'en_attente']],
+          ['Inscrit le', fmtDateTime(it.created_at)],
+        ]);
+      });
+      tr.querySelector('.edit').addEventListener('click', function () { ouvrirEditionAca(it); });
+      tr.querySelector('.del').addEventListener('click', function (e) {
+        armerConfirmation(e.currentTarget, function () { tr.classList.add('is-busy'); return supprimerInscrit('../api/academy_enrollments.php', it, loadInscrits); });
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateInscritsStats() {
+    var total = regItemsAll.length + acaItemsAll.length;
+    var confirme = regItemsAll.filter(function (it) { return it.statut === 'confirme'; }).length +
+      acaItemsAll.filter(function (it) { return it.statut === 'confirme'; }).length;
+    var attente = regItemsAll.filter(function (it) { return (it.statut || 'en_attente') === 'en_attente'; }).length +
+      acaItemsAll.filter(function (it) { return (it.statut || 'en_attente') === 'en_attente'; }).length;
+
+    var counts = {};
+    regItemsAll.forEach(function (it) { if (it.event_nom) counts[it.event_nom] = (counts[it.event_nom] || 0) + 1; });
+    acaItemsAll.forEach(function (it) { if (it.formation) counts[it.formation] = (counts[it.formation] || 0) + 1; });
+    var top = '—', topN = 0;
+    Object.keys(counts).forEach(function (k) { if (counts[k] > topN) { top = k; topN = counts[k]; } });
+
+    document.getElementById('regStatTotal').textContent = total;
+    document.getElementById('regStatConfirme').textContent = confirme;
+    document.getElementById('regStatAttente').textContent = attente;
+    document.getElementById('regStatTop').textContent = top;
+  }
+
+  function loadInscrits() {
+    document.getElementById('regTableBody').innerHTML = '<tr><td colspan="6" class="table-empty">Chargement…</td></tr>';
+    document.getElementById('acaTableBody').innerHTML = '<tr><td colspan="6" class="table-empty">Chargement…</td></tr>';
+    Promise.all([
+      fetch('../api/registrations.php?action=list').then(function (r) { return r.json(); }),
+      fetch('../api/academy_enrollments.php?action=list').then(function (r) { return r.json(); }),
+    ]).then(function (res) {
+      regItemsAll = res[0].items || [];
+      acaItemsAll = res[1].items || [];
+      populateDistinct('regFilterEvent', regItemsAll.map(function (it) { return it.event_nom; }));
+      populateDistinct('acaFilterFormation', acaItemsAll.map(function (it) { return it.formation; }));
+      updateInscritsStats();
+      renderRegTable();
+      renderAcaTable();
+    }).catch(function (err) {
+      document.getElementById('regTableBody').innerHTML = '<tr><td colspan="6" class="table-empty">Lecture impossible : ' + escHtml(err.message) + '</td></tr>';
+      document.getElementById('acaTableBody').innerHTML = '<tr><td colspan="6" class="table-empty">Lecture impossible : ' + escHtml(err.message) + '</td></tr>';
+    });
+  }
+
+  ['regSearch', 'regFilterEvent', 'regFilterStatut'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', renderRegTable);
+    document.getElementById(id).addEventListener('change', renderRegTable);
+  });
+  ['acaSearch', 'acaFilterFormation', 'acaFilterStatut'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', renderAcaTable);
+    document.getElementById(id).addEventListener('change', renderAcaTable);
+  });
+
+  document.getElementById('regExport').addEventListener('click', function () {
+    downloadCsv('inscriptions-evenements.csv',
+      ['Nom', 'E-mail', 'Téléphone', 'Événement', 'Message', 'Statut', 'Date d’inscription'],
+      regFiltered.map(function (it) { return [it.nom, it.email, it.telephone, it.event_nom, it.message, STATUT_LABELS[it.statut || 'en_attente'], fmtDateTime(it.created_at)]; }));
+  });
+  document.getElementById('acaExport').addEventListener('click', function () {
+    downloadCsv('inscriptions-academy.csv',
+      ['Prénom', 'Nom', 'E-mail', 'Téléphone', 'Formation', 'Durée', 'Statut', 'Date d’inscription'],
+      acaFiltered.map(function (it) { return [it.prenom, it.nom, it.email, it.telephone, it.formation, it.duree, STATUT_LABELS[it.statut || 'en_attente'], fmtDateTime(it.created_at)]; }));
+  });
+
+  // ----- édition d'un inscrit (événement) -----
+  var regEditDialog = document.getElementById('regEditDialog');
+  document.getElementById('regEditClose').addEventListener('click', function () { regEditDialog.close(); });
+  regEditDialog.addEventListener('click', function (e) { if (e.target === regEditDialog) regEditDialog.close(); });
+  function ouvrirEditionReg(it) {
+    document.getElementById('regEditId').value = it.id;
+    document.getElementById('regEditNom').value = it.nom;
+    document.getElementById('regEditEmail').value = it.email;
+    document.getElementById('regEditTel').value = it.telephone || '';
+    document.getElementById('regEditMsg').value = it.message || '';
+    document.getElementById('regEditStatut').value = it.statut || 'en_attente';
+    regEditDialog.showModal();
+  }
+  document.getElementById('regEditForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('regEditSubmit');
+    var fd = new FormData();
+    fd.append('action', 'update');
+    fd.append('id', document.getElementById('regEditId').value);
+    fd.append('nom', document.getElementById('regEditNom').value.trim());
+    fd.append('email', document.getElementById('regEditEmail').value.trim());
+    fd.append('telephone', document.getElementById('regEditTel').value.trim());
+    fd.append('message', document.getElementById('regEditMsg').value.trim());
+    fd.append('statut', document.getElementById('regEditStatut').value);
+    btn.classList.add('is-loading'); btn.disabled = true;
+    fetch('../api/registrations.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        btn.classList.remove('is-loading'); btn.disabled = false;
+        if (!res.ok) { toast('err', res.body.error || 'Échec.'); return; }
+        toast('ok', 'Inscription mise à jour.');
+        regEditDialog.close();
+        loadInscrits();
+      })
+      .catch(function () { btn.classList.remove('is-loading'); btn.disabled = false; toast('err', 'Connexion impossible.'); });
+  });
+
+  // ----- édition d'un inscrit (academy) -----
+  var acaEditDialog = document.getElementById('acaEditDialog');
+  document.getElementById('acaEditClose').addEventListener('click', function () { acaEditDialog.close(); });
+  acaEditDialog.addEventListener('click', function (e) { if (e.target === acaEditDialog) acaEditDialog.close(); });
+  function ouvrirEditionAca(it) {
+    document.getElementById('acaEditId').value = it.id;
+    document.getElementById('acaEditPrenom').value = it.prenom;
+    document.getElementById('acaEditNom').value = it.nom;
+    document.getElementById('acaEditEmail').value = it.email;
+    document.getElementById('acaEditTel').value = it.telephone || '';
+    document.getElementById('acaEditFormation').value = it.formation || '';
+    document.getElementById('acaEditDuree').value = it.duree || '';
+    document.getElementById('acaEditStatut').value = it.statut || 'en_attente';
+    acaEditDialog.showModal();
+  }
+  document.getElementById('acaEditForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('acaEditSubmit');
+    var fd = new FormData();
+    fd.append('action', 'update');
+    fd.append('id', document.getElementById('acaEditId').value);
+    fd.append('prenom', document.getElementById('acaEditPrenom').value.trim());
+    fd.append('nom', document.getElementById('acaEditNom').value.trim());
+    fd.append('email', document.getElementById('acaEditEmail').value.trim());
+    fd.append('telephone', document.getElementById('acaEditTel').value.trim());
+    fd.append('formation', document.getElementById('acaEditFormation').value.trim());
+    fd.append('duree', document.getElementById('acaEditDuree').value.trim());
+    fd.append('statut', document.getElementById('acaEditStatut').value);
+    btn.classList.add('is-loading'); btn.disabled = true;
+    fetch('../api/academy_enrollments.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        btn.classList.remove('is-loading'); btn.disabled = false;
+        if (!res.ok) { toast('err', res.body.error || 'Échec.'); return; }
+        toast('ok', 'Inscription mise à jour.');
+        acaEditDialog.close();
+        loadInscrits();
+      })
+      .catch(function () { btn.classList.remove('is-loading'); btn.disabled = false; toast('err', 'Connexion impossible.'); });
+  });
 
   // ===================== Paramètres =====================
   document.getElementById('pwForm').addEventListener('submit', function (e) {

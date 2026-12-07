@@ -34,6 +34,8 @@ if ($action === 'list') {
 // tout le reste nécessite d'être connecté
 auth_require();
 
+$ETATS_VALIDES = ['disponible', 'reserve', 'maintenance'];
+
 if ($action === 'create' || $action === 'update') {
   $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
   $section = $_POST['section'] === 'location' ? 'location' : 'achat';
@@ -41,6 +43,7 @@ if ($action === 'create' || $action === 'update') {
   $categorie = trim((string)($_POST['categorie'] ?? ''));
   $reference = trim((string)($_POST['reference'] ?? ''));
   $affichageEntier = !empty($_POST['affichage_entier']) ? 1 : 0;
+  $etat = in_array($_POST['etat'] ?? '', $ETATS_VALIDES, true) ? $_POST['etat'] : 'disponible';
 
   if ($nom === '') {
     http_response_code(400);
@@ -49,13 +52,13 @@ if ($action === 'create' || $action === 'update') {
   }
 
   if ($action === 'create') {
-    $stmt = $pdo->prepare('INSERT INTO store_items (section, nom, categorie, reference, affichage_entier) VALUES (?,?,?,?,?)');
-    $stmt->execute([$section, $nom, $categorie, $reference, $affichageEntier]);
+    $stmt = $pdo->prepare('INSERT INTO store_items (section, nom, categorie, reference, affichage_entier, etat) VALUES (?,?,?,?,?,?)');
+    $stmt->execute([$section, $nom, $categorie, $reference, $affichageEntier, $etat]);
     $id = (int)$pdo->lastInsertId();
   } else {
     if (!$id) { http_response_code(400); echo json_encode(['error' => 'id manquant.']); exit; }
-    $stmt = $pdo->prepare('UPDATE store_items SET section=?, nom=?, categorie=?, reference=?, affichage_entier=? WHERE id=?');
-    $stmt->execute([$section, $nom, $categorie, $reference, $affichageEntier, $id]);
+    $stmt = $pdo->prepare('UPDATE store_items SET section=?, nom=?, categorie=?, reference=?, affichage_entier=?, etat=? WHERE id=?');
+    $stmt->execute([$section, $nom, $categorie, $reference, $affichageEntier, $etat, $id]);
   }
 
   // suppression de photos existantes demandées
@@ -110,6 +113,17 @@ if ($action === 'delete') {
   foreach ($stmt->fetchAll() as $row) reatm_delete_upload($row['chemin']);
   $stmt = $pdo->prepare('DELETE FROM store_items WHERE id=?');
   $stmt->execute([$id]);
+  echo json_encode(['ok' => true]);
+  exit;
+}
+
+if ($action === 'set_etat') {
+  $id = (int)($_POST['id'] ?? 0);
+  $etat = $_POST['etat'] ?? '';
+  if (!$id) { http_response_code(400); echo json_encode(['error' => 'id manquant.']); exit; }
+  if (!in_array($etat, $ETATS_VALIDES, true)) { http_response_code(400); echo json_encode(['error' => 'État invalide.']); exit; }
+  $stmt = $pdo->prepare('UPDATE store_items SET etat=? WHERE id=?');
+  $stmt->execute([$etat, $id]);
   echo json_encode(['ok' => true]);
   exit;
 }
