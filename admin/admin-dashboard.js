@@ -77,15 +77,17 @@
       link.classList.add('active');
       var tab = link.getAttribute('data-tab');
       document.getElementById('panel-' + tab).classList.add('active');
-      var titles = { instruments: 'Instruments', events: 'Événements', registrations: 'Inscrits' };
+      var titles = { instruments: 'Instruments', events: 'Événements', registrations: 'Inscrits', settings: 'Paramètres' };
       var leads = {
         instruments: 'Chaque publication part directement sur <b>REATM RECORDS</b> — visible sur le site en quelques minutes.',
         events: 'Chaque publication part directement sur <b>REATM RECORDS</b> — visible sur le site en quelques minutes.',
         registrations: 'Les personnes inscrites depuis le site, les plus récentes en premier.',
+        settings: 'Ton mot de passe et les comptes qui ont accès à ce tableau de bord.',
       };
       document.getElementById('mainTitle').textContent = titles[tab] || '';
       document.getElementById('mainLead').innerHTML = leads[tab] || '';
       if (tab === 'registrations') loadRegistrations();
+      if (tab === 'settings') loadAdmins();
     });
   });
 
@@ -393,6 +395,92 @@
           row.querySelector('.acts2 .del').addEventListener('click', function (e) {
             armerConfirmation(e.currentTarget, function () { row.classList.add('is-busy'); return supprimerInscrit(it, row); });
           });
+          list.appendChild(row);
+        });
+      })
+      .catch(function (err) { list.innerHTML = '<div class="cat-loading">Lecture impossible : ' + escHtml(err.message) + '</div>'; });
+  }
+
+  // ===================== Paramètres =====================
+  document.getElementById('pwForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('pwSubmit');
+    var cur = document.getElementById('pwCurrent').value;
+    var n1 = document.getElementById('pwNew').value;
+    var n2 = document.getElementById('pwNew2').value;
+    if (n1.length < 8) { toast('err', 'Le nouveau mot de passe doit faire au moins 8 caractères.'); return; }
+    if (n1 !== n2) { toast('err', 'Les deux mots de passe ne correspondent pas.'); return; }
+
+    var fd = new FormData();
+    fd.append('action', 'change_password');
+    fd.append('current_password', cur);
+    fd.append('new_password', n1);
+    btn.classList.add('is-loading'); btn.disabled = true;
+    fetch('../api/account.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        btn.classList.remove('is-loading'); btn.disabled = false;
+        if (!res.ok) { toast('err', res.body.error || 'Échec.'); return; }
+        toast('ok', 'Mot de passe changé.');
+        document.getElementById('pwForm').reset();
+      })
+      .catch(function () { btn.classList.remove('is-loading'); btn.disabled = false; toast('err', 'Connexion impossible.'); });
+  });
+
+  document.getElementById('adminAddForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('adminAddSubmit');
+    var email = document.getElementById('adminEmail').value.trim();
+    var pass = document.getElementById('adminPass').value;
+    if (!email || pass.length < 8) { toast('err', 'E-mail et mot de passe (8 caractères min.) requis.'); return; }
+
+    var fd = new FormData();
+    fd.append('action', 'create');
+    fd.append('email', email);
+    fd.append('password', pass);
+    btn.classList.add('is-loading'); btn.disabled = true;
+    fetch('../api/account.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        btn.classList.remove('is-loading'); btn.disabled = false;
+        if (!res.ok) { toast('err', res.body.error || 'Échec.'); return; }
+        toast('ok', 'Administrateur ajouté.');
+        document.getElementById('adminAddForm').reset();
+        loadAdmins();
+      })
+      .catch(function () { btn.classList.remove('is-loading'); btn.disabled = false; toast('err', 'Connexion impossible.'); });
+  });
+
+  function loadAdmins() {
+    var list = document.getElementById('adminList');
+    fetch('../api/account.php?action=list')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var items = j.items || [];
+        list.innerHTML = '';
+        items.forEach(function (it) {
+          var row = document.createElement('div'); row.className = 'cat-item';
+          var isMe = it.id === j.me;
+          row.innerHTML = '<span class="th th-icon"><i class="fas fa-user-shield"></i></span>' +
+            '<span class="tx"><b></b><span></span></span><span class="acts2"></span>';
+          row.querySelector('.tx b').textContent = it.email + (isMe ? ' (toi)' : '');
+          row.querySelector('.tx span').textContent = 'Depuis le ' + new Date(it.created_at).toLocaleDateString('fr-FR');
+          if (!isMe && items.length > 1) {
+            row.querySelector('.acts2').innerHTML = '<button type="button" class="del" title="Supprimer" aria-label="Supprimer">' + SVG_TRASH + '</button>';
+            row.querySelector('.acts2 .del').addEventListener('click', function (e) {
+              armerConfirmation(e.currentTarget, function () {
+                row.classList.add('is-busy');
+                var fd = new FormData(); fd.append('action', 'delete'); fd.append('id', it.id);
+                return fetch('../api/account.php', { method: 'POST', body: fd })
+                  .then(function (r) { return r.json(); })
+                  .then(function (res) {
+                    if (res.error) throw new Error(res.error);
+                    toast('ok', 'Administrateur supprimé.');
+                    row.remove();
+                  });
+              });
+            });
+          }
           list.appendChild(row);
         });
       })
