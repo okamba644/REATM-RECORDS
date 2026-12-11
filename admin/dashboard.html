@@ -10,7 +10,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
-<link rel="stylesheet" href="admin.css?v=6"/>
+<link rel="stylesheet" href="admin.css?v=7"/>
 </head>
 <body>
 
@@ -35,6 +35,14 @@
         <button class="tb-tab" data-tab="gallery">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="15" height="15" rx="2.2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 15l4-4 3 3 3-3.5 5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 8v10a2.2 2.2 0 0 1-2.2 2.2H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           Galerie
+        </button>
+        <button class="tb-tab" data-tab="bibliotheque">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Bibliothèque
+        </button>
+        <button class="tb-tab" data-tab="formation-media">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M7 13l2.5-3 2 2.3L15 9l2 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Formation Média
         </button>
         <button class="tb-tab" data-tab="registrations">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -295,6 +303,135 @@
       </div>
     </section>
 
+    <!-- ----- Bibliothèque : documents PDF (accords, paroles) ----- -->
+    <section class="panel" id="panel-bibliotheque">
+      <div class="grid-2">
+        <div class="card glass">
+          <div class="edit-banner" id="bkEditBanner" hidden>
+            <span>Modification de <b id="bkEditTitre"></b></span>
+            <button type="button" id="bkCancelEdit">Annuler</button>
+          </div>
+          <h2 id="bkFormTitle">Ajouter un document</h2>
+          <p class="hint" id="bkHint">Il rejoint la bibliothèque, visible et téléchargeable sur la page dédiée.</p>
+
+          <form id="bkForm">
+            <div class="form-row">
+              <label>Type</label>
+              <div class="seg seg-3" id="bkSeg">
+                <button type="button" data-val="accords" class="on">Accords</button>
+                <button type="button" data-val="paroles">Paroles</button>
+              </div>
+            </div>
+
+            <div class="form-grid2">
+              <div class="form-row">
+                <label for="bkTitre">Titre</label>
+                <input type="text" id="bkTitre" placeholder="Ex. Ton Nom est Yeshua"/>
+              </div>
+              <div class="form-row">
+                <label for="bkAuteur">Auteur</label>
+                <input type="text" id="bkAuteur" placeholder="Ex. Hamos Ki-Say"/>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="bkGamme">Note (gamme, recueil…)</label>
+              <input type="text" id="bkGamme" placeholder="Ex. Gamme Fa"/>
+            </div>
+
+            <div class="form-row">
+              <label>Fichier PDF <span id="bkPdfRequis" style="text-transform:none;font-weight:400;color:var(--faint)">— requis</span></label>
+              <div class="drop" id="bkPdfDrop">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <p><b>Cliquez</b> ou déposez le PDF ici</p>
+                <input type="file" id="bkPdfFile" accept="application/pdf"/>
+              </div>
+              <div class="previews" id="bkPdfPreview"></div>
+            </div>
+
+            <div class="form-row">
+              <label>Vignette (image de couverture) <span id="bkVigRequis" style="text-transform:none;font-weight:400;color:var(--faint)">— requise, le serveur ne génère pas d'aperçu depuis le PDF</span></label>
+              <div class="existing-photos" id="bkVigExisting"></div>
+              <div class="drop" id="bkVigDrop">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <p><b>Cliquez</b> ou déposez une image ici</p>
+                <input type="file" id="bkVigFile" accept="image/*"/>
+              </div>
+              <div class="previews" id="bkVigPreview"></div>
+            </div>
+
+            <button type="submit" class="btn-main" id="bkSubmit">
+              <span class="label" id="bkSubmitLabel">Publier sur le site</span><span class="spin" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <div>
+          <div class="card glass" style="margin-bottom:20px">
+            <h2>Déjà en ligne</h2>
+            <p class="hint">Lu en direct depuis la bibliothèque publiée.</p>
+            <div class="cat-list" id="bkList"><div class="cat-loading">Chargement…</div></div>
+          </div>
+          <div class="card glass">
+            <h2>Journal</h2>
+            <p class="hint">Le détail de chaque action, dans l'ordre.</p>
+            <div class="log" id="bkLog"><div class="log-empty">Rien publié pour l'instant.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----- Formation Média : modules « Nos formations en images » ----- -->
+    <section class="panel" id="panel-formation-media">
+      <div class="grid-2">
+        <div class="card glass">
+          <div class="edit-banner" id="fmEditBanner" hidden>
+            <span>Modification de <b id="fmEditTitre"></b></span>
+            <button type="button" id="fmCancelEdit">Annuler</button>
+          </div>
+          <h2 id="fmFormTitle">Ajouter une formation</h2>
+          <p class="hint">Elle rejoint « Nos formations en images » sur la page Formation Média.</p>
+
+          <form id="fmForm">
+            <div class="form-row">
+              <label for="fmTitre">Titre</label>
+              <input type="text" id="fmTitre" placeholder="Ex. Montage vidéo"/>
+            </div>
+            <div class="form-row">
+              <label for="fmDesc">Description (avec la durée)</label>
+              <textarea id="fmDesc" placeholder="Ex. Formation en 20h : découpe et assemblage, transitions…"></textarea>
+            </div>
+            <div class="form-row">
+              <label>Affiche <span id="fmPhotoRequis" style="text-transform:none;font-weight:400;color:var(--faint)">— requise</span></label>
+              <div class="existing-photos" id="fmExisting"></div>
+              <div class="drop" id="fmDrop">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <p><b>Cliquez</b> ou déposez l'affiche ici</p>
+                <input type="file" id="fmFiles" accept="image/*"/>
+              </div>
+              <div class="previews" id="fmPreviews"></div>
+            </div>
+            <button type="submit" class="btn-main" id="fmSubmit">
+              <span class="label" id="fmSubmitLabel">Publier sur le site</span><span class="spin" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <div>
+          <div class="card glass" style="margin-bottom:20px">
+            <h2>Déjà en ligne</h2>
+            <p class="hint">Dans l'ordre d'affichage de la page.</p>
+            <div class="cat-list" id="fmList"><div class="cat-loading">Chargement…</div></div>
+          </div>
+          <div class="card glass">
+            <h2>Journal</h2>
+            <p class="hint">Le détail de chaque action, dans l'ordre.</p>
+            <div class="log" id="fmLog"><div class="log-empty">Rien publié pour l'instant.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ----- Inscrits : événements + academy ----- -->
     <section class="panel" id="panel-registrations">
       <div class="stat-row">
@@ -482,6 +619,6 @@
 .edit-close{position:absolute;top:12px;right:12px;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer}
 </style>
 
-<script src="admin-dashboard.js?v=9"></script>
+<script src="admin-dashboard.js?v=11"></script>
 </body>
 </html>

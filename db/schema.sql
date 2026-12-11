@@ -63,6 +63,34 @@ CREATE TABLE IF NOT EXISTS academy_enrollments (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Bibliothèque de documents PDF (page bibliotheque), alimentée par l'admin.
+CREATE TABLE IF NOT EXISTS bibliotheque_docs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titre VARCHAR(190) NOT NULL,
+  auteur VARCHAR(190) DEFAULT '',
+  type ENUM('accords','paroles') DEFAULT 'accords',
+  gamme VARCHAR(190) DEFAULT '',
+  fichier_pdf VARCHAR(255) NOT NULL,
+  vignette VARCHAR(255) NOT NULL,
+  pages INT DEFAULT 1,
+  taille_octets INT DEFAULT 0,
+  cle VARCHAR(255) DEFAULT '',
+  ordre INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Images de l'aperçu « feuilleter » : une par page rendue. Un nouveau document
+-- ajouté depuis l'admin n'en a qu'une (sa vignette, faute de rendu PDF→image
+-- disponible sur l'hébergement), les documents migrés gardent toutes les leurs.
+CREATE TABLE IF NOT EXISTS bibliotheque_doc_pages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  doc_id INT NOT NULL,
+  chemin VARCHAR(255) NOT NULL,
+  position INT DEFAULT 0,
+  FOREIGN KEY (doc_id) REFERENCES bibliotheque_docs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Mur de photos « Aperçu en images » (page Production), alimenté par l'admin.
 CREATE TABLE IF NOT EXISTS production_gallery (
   id INT AUTO_INCREMENT PRIMARY KEY,

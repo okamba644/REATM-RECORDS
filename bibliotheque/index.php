@@ -1,3 +1,46 @@
+<?php
+require_once __DIR__ . '/../inc/db.php';
+$pdo = reatm_db();
+$docs = $pdo->query('SELECT * FROM bibliotheque_docs ORDER BY ordre, id')->fetchAll();
+if ($docs) {
+  $ids = array_column($docs, 'id');
+  $placeholders = implode(',', array_fill(0, count($ids), '?'));
+  $stmt = $pdo->prepare("SELECT * FROM bibliotheque_doc_pages WHERE doc_id IN ($placeholders) ORDER BY position, id");
+  $stmt->execute($ids);
+  $pagesByDoc = [];
+  foreach ($stmt->fetchAll() as $p) $pagesByDoc[$p['doc_id']][] = $p['chemin'];
+  foreach ($docs as &$d) $d['pages_images'] = $pagesByDoc[$d['id']] ?? [$d['vignette']];
+  unset($d);
+}
+
+function bk_taille(int $octets): string {
+  if ($octets >= 1024 * 1024) return round($octets / (1024 * 1024), 1) . ' Mo';
+  return round($octets / 1024) . ' Ko';
+}
+
+function bk_card(array $d, int $delai): string {
+  $titre = htmlspecialchars($d['titre'], ENT_QUOTES, 'UTF-8');
+  $auteur = htmlspecialchars($d['auteur'], ENT_QUOTES, 'UTF-8');
+  $gamme = htmlspecialchars($d['gamme'], ENT_QUOTES, 'UTF-8');
+  $type = htmlspecialchars($d['type'], ENT_QUOTES, 'UTF-8');
+  $typeLabel = $d['type'] === 'paroles' ? 'Paroles' : 'Accords';
+  $cle = htmlspecialchars($d['cle'], ENT_QUOTES, 'UTF-8');
+  $pdf = htmlspecialchars('../' . $d['fichier_pdf'], ENT_QUOTES, 'UTF-8');
+  $vignette = htmlspecialchars('../' . $d['vignette'], ENT_QUOTES, 'UTF-8');
+  $pagesImgs = implode(',', array_map(function ($p) { return '../' . $p; }, $d['pages_images']));
+  $pagesAttr = htmlspecialchars($pagesImgs, ENT_QUOTES, 'UTF-8');
+  $nbPages = (int)$d['pages'];
+  $tailleAff = bk_taille((int)$d['taille_octets']);
+
+  return '<article class="bk reveal" data-type="' . $type . '" style="--d:' . $delai . 'ms" data-cle="' . $cle . '">'
+    . '<a class="bk-vue" href="' . $pdf . '" target="_blank" rel="noopener" data-apercu data-pages="' . $pagesAttr . '" aria-label="Aperçu de ' . $titre . '">'
+    . '<img src="' . $vignette . '" alt="Première page de ' . $titre . '" loading="lazy" width="520" height="353"/></a>'
+    . '<div class="bk-corps"><span class="bk-type">' . $typeLabel . '</span><h3>' . $titre . '</h3><p class="bk-aut">' . $auteur . '</p>'
+    . '<div class="bk-meta"><span>' . $gamme . '</span><span>' . $nbPages . ' page' . ($nbPages > 1 ? 's' : '') . '</span><span>' . $tailleAff . '</span></div></div>'
+    . '<div class="bk-actions"><a class="bk-ap" href="' . $pdf . '" target="_blank" rel="noopener" data-apercu data-pages="' . $pagesAttr . '"><i class="fas fa-eye"></i>Aperçu</a>'
+    . '<a class="bk-dl" href="' . $pdf . '" download><i class="fas fa-download"></i>Télécharger</a></div></article>';
+}
+?>
 <!DOCTYPE html>
 <html data-theme="light" data-theme-lock="light" lang="fr">
 <head>
@@ -276,7 +319,7 @@ body.lis-ouverte{overflow:hidden}
 <button type="button" data-type="accords" aria-pressed="false">Accords</button>
 <button type="button" data-type="paroles" aria-pressed="false">Paroles</button>
 </div>
-<p class="bk-compte" id="bkCompte" role="status" aria-live="polite"><b>4</b> documents</p>
+<p class="bk-compte" id="bkCompte" role="status" aria-live="polite"><b><?php echo count($docs); ?></b> document<?php echo count($docs) > 1 ? 's' : ''; ?></p>
 </div>
 </div>
 
@@ -284,85 +327,7 @@ body.lis-ouverte{overflow:hidden}
 <div class="wrap">
 <div class="bk-grille" id="bkGrille">
 
-<article class="bk reveal" data-type="accords" style="--d:0ms"
-  data-cle="ton nom est yeshua hamos ki-say kisay accords gamme fa adoration">
-<a class="bk-vue" href="../assets/biblio/ton-nom-est-yeshua-hamos-ki-say.pdf" target="_blank" rel="noopener"
-   data-apercu data-pages="../assets/biblio/ton-nom-est-yeshua-hamos-ki-say-p-1.jpg"
-   aria-label="Aperçu de Ton Nom est Yeshua">
-<img src="../assets/biblio/ton-nom-est-yeshua-hamos-ki-say-vignette.jpg" alt="Première page de Ton Nom est Yeshua" loading="lazy" width="520" height="353"/>
-</a>
-<div class="bk-corps">
-<span class="bk-type">Accords</span>
-<h3>Ton Nom est Yeshua</h3>
-<p class="bk-aut">Hamos Ki-Say</p>
-<div class="bk-meta"><span>Gamme Fa</span><span>1 page</span><span>52 Ko</span></div>
-</div>
-<div class="bk-actions">
-<a class="bk-ap" href="../assets/biblio/ton-nom-est-yeshua-hamos-ki-say.pdf" target="_blank" rel="noopener"
-   data-apercu data-pages="../assets/biblio/ton-nom-est-yeshua-hamos-ki-say-p-1.jpg"><i class="fas fa-eye"></i>Aperçu</a>
-<a class="bk-dl" href="../assets/biblio/ton-nom-est-yeshua-hamos-ki-say.pdf" download><i class="fas fa-download"></i>Télécharger</a>
-</div>
-</article>
-
-<article class="bk reveal" data-type="accords" style="--d:90ms"
-  data-cle="l'entree du roi lentree jonathan c. gambela accords gamme fa louange">
-<a class="bk-vue" href="../assets/biblio/l-entree-du-roi-jonathan-c-gambela.pdf" target="_blank" rel="noopener"
-   data-apercu data-pages="../assets/biblio/l-entree-du-roi-jonathan-c-gambela-p-1.jpg"
-   aria-label="Aperçu de L'entrée du Roi">
-<img src="../assets/biblio/l-entree-du-roi-jonathan-c-gambela-vignette.jpg" alt="Première page de L'entrée du Roi" loading="lazy" width="520" height="353"/>
-</a>
-<div class="bk-corps">
-<span class="bk-type">Accords</span>
-<h3>L'entrée du Roi</h3>
-<p class="bk-aut">Jonathan C. Gambela</p>
-<div class="bk-meta"><span>Gamme Fa</span><span>1 page</span><span>96 Ko</span></div>
-</div>
-<div class="bk-actions">
-<a class="bk-ap" href="../assets/biblio/l-entree-du-roi-jonathan-c-gambela.pdf" target="_blank" rel="noopener"
-   data-apercu data-pages="../assets/biblio/l-entree-du-roi-jonathan-c-gambela-p-1.jpg"><i class="fas fa-eye"></i>Aperçu</a>
-<a class="bk-dl" href="../assets/biblio/l-entree-du-roi-jonathan-c-gambela.pdf" download><i class="fas fa-download"></i>Télécharger</a>
-</div>
-</article>
-
-<article class="bk reveal" data-type="accords" style="--d:180ms"
-  data-cle="yeshua derek jones derek-jones accords gamme sol diese sol# alpha omega">
-<a class="bk-vue" href="../assets/biblio/yeshua-derek-jones.pdf" target="_blank" rel="noopener"
-   data-apercu data-pages="../assets/biblio/yeshua-derek-jones-p-1.jpg"
-   aria-label="Aperçu de Yeshua">
-<img src="../assets/biblio/yeshua-derek-jones-vignette.jpg" alt="Première page de Yeshua" loading="lazy" width="520" height="353"/>
-</a>
-<div class="bk-corps">
-<span class="bk-type">Accords</span>
-<h3>Yeshua</h3>
-<p class="bk-aut">Derek Jones</p>
-<div class="bk-meta"><span>Gamme Sol#</span><span>1 page</span><span>10 Ko</span></div>
-</div>
-<div class="bk-actions">
-<a class="bk-ap" href="../assets/biblio/yeshua-derek-jones.pdf" target="_blank" rel="noopener"
-   data-apercu data-pages="../assets/biblio/yeshua-derek-jones-p-1.jpg"><i class="fas fa-eye"></i>Aperçu</a>
-<a class="bk-dl" href="../assets/biblio/yeshua-derek-jones.pdf" download><i class="fas fa-download"></i>Télécharger</a>
-</div>
-</article>
-
-<article class="bk reveal" data-type="paroles" style="--d:270ms"
-  data-cle="paroles pfr 17 mai recueil roi de gloire esprit de dieu rouah elohim sabaoth intensifie">
-<a class="bk-vue" href="../assets/biblio/paroles-pfr-17-mai.pdf" target="_blank" rel="noopener"
-   data-apercu data-pages="../assets/biblio/paroles-pfr-17-mai-p-1.jpg,../assets/biblio/paroles-pfr-17-mai-p-2.jpg"
-   aria-label="Aperçu de Paroles — PFR 17 mai">
-<img src="../assets/biblio/paroles-pfr-17-mai-vignette.jpg" alt="Première page du recueil PFR 17 mai" loading="lazy" width="520" height="353"/>
-</a>
-<div class="bk-corps">
-<span class="bk-type">Paroles</span>
-<h3>Paroles — PFR 17 mai</h3>
-<p class="bk-aut">Recueil · Roi de gloire, Esprit de Dieu, Rouah Elohim, Sabaoth, Intensifie</p>
-<div class="bk-meta"><span>Recueil</span><span>2 pages</span><span>178 Ko</span></div>
-</div>
-<div class="bk-actions">
-<a class="bk-ap" href="../assets/biblio/paroles-pfr-17-mai.pdf" target="_blank" rel="noopener"
-   data-apercu data-pages="../assets/biblio/paroles-pfr-17-mai-p-1.jpg,../assets/biblio/paroles-pfr-17-mai-p-2.jpg"><i class="fas fa-eye"></i>Aperçu</a>
-<a class="bk-dl" href="../assets/biblio/paroles-pfr-17-mai.pdf" download><i class="fas fa-download"></i>Télécharger</a>
-</div>
-</article>
+<?php foreach ($docs as $i => $d) echo bk_card($d, $i * 90); ?>
 
 </div>
 

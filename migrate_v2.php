@@ -111,5 +111,119 @@ if ($galleryCount === 0) {
   $done[] = "production_gallery existait déjà ($galleryCount photo(s)).";
 }
 
+// Bibliothèque de documents PDF (page bibliotheque) : mêmes principes que
+// production_gallery, avec en plus la table des images de l'aperçu feuilleté.
+$pdo->exec($driver === 'sqlite'
+  ? "CREATE TABLE IF NOT EXISTS bibliotheque_docs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      titre TEXT NOT NULL,
+      auteur TEXT DEFAULT '',
+      type TEXT DEFAULT 'accords',
+      gamme TEXT DEFAULT '',
+      fichier_pdf TEXT NOT NULL,
+      vignette TEXT NOT NULL,
+      pages INTEGER DEFAULT 1,
+      taille_octets INTEGER DEFAULT 0,
+      cle TEXT DEFAULT '',
+      ordre INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )"
+  : "CREATE TABLE IF NOT EXISTS bibliotheque_docs (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      titre VARCHAR(190) NOT NULL,
+      auteur VARCHAR(190) DEFAULT '',
+      type ENUM('accords','paroles') DEFAULT 'accords',
+      gamme VARCHAR(190) DEFAULT '',
+      fichier_pdf VARCHAR(255) NOT NULL,
+      vignette VARCHAR(255) NOT NULL,
+      pages INT DEFAULT 1,
+      taille_octets INT DEFAULT 0,
+      cle VARCHAR(255) DEFAULT '',
+      ordre INT DEFAULT 0,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+);
+$pdo->exec($driver === 'sqlite'
+  ? "CREATE TABLE IF NOT EXISTS bibliotheque_doc_pages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      doc_id INTEGER NOT NULL,
+      chemin TEXT NOT NULL,
+      position INTEGER DEFAULT 0
+    )"
+  : "CREATE TABLE IF NOT EXISTS bibliotheque_doc_pages (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      doc_id INT NOT NULL,
+      chemin VARCHAR(255) NOT NULL,
+      position INT DEFAULT 0,
+      FOREIGN KEY (doc_id) REFERENCES bibliotheque_docs(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+);
+$bkCount = (int)$pdo->query('SELECT COUNT(*) FROM bibliotheque_docs')->fetchColumn();
+if ($bkCount === 0) {
+  $docs = [
+    ['Ton Nom est Yeshua', 'Hamos Ki-Say', 'accords', 'Gamme Fa', 'ton-nom-est-yeshua-hamos-ki-say', 53060, 1,
+      'ton nom est yeshua hamos ki-say kisay accords gamme fa adoration'],
+    ["L'entrée du Roi", 'Jonathan C. Gambela', 'accords', 'Gamme Fa', 'l-entree-du-roi-jonathan-c-gambela', 98159, 1,
+      "l'entree du roi lentree jonathan c. gambela accords gamme fa louange"],
+    ['Yeshua', 'Derek Jones', 'accords', 'Gamme Sol#', 'yeshua-derek-jones', 9893, 1,
+      'yeshua derek jones derek-jones accords gamme sol diese sol# alpha omega'],
+    ['Paroles — PFR 17 mai', 'Recueil · Roi de gloire, Esprit de Dieu, Rouah Elohim, Sabaoth, Intensifie', 'paroles', 'Recueil', 'paroles-pfr-17-mai', 182647, 2,
+      'paroles pfr 17 mai recueil roi de gloire esprit de dieu rouah elohim sabaoth intensifie'],
+  ];
+  $stmtDoc = $pdo->prepare('INSERT INTO bibliotheque_docs (titre, auteur, type, gamme, fichier_pdf, vignette, pages, taille_octets, cle, ordre) VALUES (?,?,?,?,?,?,?,?,?,?)');
+  $stmtPage = $pdo->prepare('INSERT INTO bibliotheque_doc_pages (doc_id, chemin, position) VALUES (?,?,?)');
+  foreach ($docs as $i => $d) {
+    [$titre, $auteur, $type, $gamme, $slug, $taille, $pages, $cle] = $d;
+    $stmtDoc->execute([$titre, $auteur, $type, $gamme, "assets/biblio/$slug.pdf", "assets/biblio/$slug-vignette.jpg", $pages, $taille, $cle, $i]);
+    $docId = (int)$pdo->lastInsertId();
+    for ($p = 1; $p <= $pages; $p++) {
+      $stmtPage->execute([$docId, "assets/biblio/$slug-p-$p.jpg", $p - 1]);
+    }
+  }
+  $done[] = 'bibliotheque_docs créée et peuplée avec les 4 documents existants.';
+} else {
+  $done[] = "bibliotheque_docs existait déjà ($bkCount document(s)).";
+}
+
+// Formation média : les quatre modules « Nos formations en images ».
+$pdo->exec($driver === 'sqlite'
+  ? "CREATE TABLE IF NOT EXISTS formation_media_modules (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      titre TEXT NOT NULL,
+      description TEXT DEFAULT '',
+      photo TEXT NOT NULL,
+      ordre INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )"
+  : "CREATE TABLE IF NOT EXISTS formation_media_modules (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      titre VARCHAR(190) NOT NULL,
+      description TEXT,
+      photo VARCHAR(255) NOT NULL,
+      ordre INT DEFAULT 0,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+);
+$fmCount = (int)$pdo->query('SELECT COUNT(*) FROM formation_media_modules')->fetchColumn();
+if ($fmCount === 0) {
+  $modules = [
+    ['Shooting images', "Formation en 24h : cadrage, réglages, lumière, shooting portrait/produit et tournage vidéo.", 'fm-shooting.webp'],
+    ['Traitement photo', "Formation en 18h : correction lumière/couleurs, retouche, détourage, filtres et export réseaux.", 'fm-traitement-photo.webp'],
+    ['Design graphique', "Formation en 18h : bases du design, affiches et flyers, identité visuelle, Canva et Photoshop.", 'fm-design-graphic.webp'],
+    ['Montage vidéo', "Formation en 20h : découpe et assemblage, transitions, musique et titres, export haute qualité.", 'fm-montage-video.webp'],
+  ];
+  $stmtFm = $pdo->prepare('INSERT INTO formation_media_modules (titre, description, photo, ordre) VALUES (?,?,?,?)');
+  foreach ($modules as $i => $m) {
+    $stmtFm->execute([$m[0], $m[1], "assets/formation-media/{$m[2]}", $i]);
+  }
+  $done[] = 'formation_media_modules créée et peuplée avec les 4 modules existants.';
+} else {
+  $done[] = "formation_media_modules existait déjà ($fmCount module(s)).";
+}
+
 header('Content-Type: text/plain; charset=utf-8');
 echo "Migration v2 terminée :\n- " . implode("\n- ", $done) . "\n";

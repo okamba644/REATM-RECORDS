@@ -1,3 +1,18 @@
+<?php
+require_once __DIR__ . '/../inc/db.php';
+$pdo = reatm_db();
+$modules = $pdo->query('SELECT * FROM formation_media_modules ORDER BY ordre, id')->fetchAll();
+
+function fm_module(array $m, int $delai): string {
+  $titre = htmlspecialchars($m['titre'], ENT_QUOTES, 'UTF-8');
+  $desc = htmlspecialchars($m['description'], ENT_QUOTES, 'UTF-8');
+  $photo = htmlspecialchars('../' . $m['photo'], ENT_QUOTES, 'UTF-8');
+  return '<article class="ac-gal-item reveal reveal-zoom" style="--d:' . $delai . 'ms">'
+    . '<button class="ac-gal-shot" type="button" data-nom="' . $titre . '" data-vues="' . $photo . '" aria-label="Agrandir : ' . $titre . '">'
+    . '<img src="' . $photo . '" alt="' . $titre . '" loading="lazy"/></button>'
+    . '<h3>' . $titre . '</h3><p>' . $desc . '</p></article>';
+}
+?>
 <!DOCTYPE html>
 <html data-theme="light" data-theme-lock="light" lang="fr">
 <head>
@@ -326,7 +341,7 @@ html[data-theme="dark"] .ac-cta{background:#0D1117;color:#fff}
 <section class="sec" style="background:var(--bg-alt)">
 <div class="wrap">
 <div class="sec-head reveal"><span class="sec-num">03</span><div><h2 class="sec-title">Nos formations en images</h2><p class="sec-lead">Un aperçu de chaque module : contenu et durée. Cliquez sur une image pour l'agrandir.</p></div></div>
-<div class="ac-gal"><article class="ac-gal-item reveal reveal-zoom" style="--d:0ms"><button class="ac-gal-shot" type="button" data-nom="Shooting images" data-vues="../assets/formation-media/fm-shooting.webp" aria-label="Agrandir : Shooting images"><img src="../assets/formation-media/fm-shooting.webp" alt="Shooting images" loading="lazy"/></button><h3>Shooting images</h3><p>Formation en 24h : cadrage, réglages, lumière, shooting portrait/produit et tournage vidéo.</p></article><article class="ac-gal-item reveal reveal-zoom" style="--d:90ms"><button class="ac-gal-shot" type="button" data-nom="Traitement photo" data-vues="../assets/formation-media/fm-traitement-photo.webp" aria-label="Agrandir : Traitement photo"><img src="../assets/formation-media/fm-traitement-photo.webp" alt="Traitement photo" loading="lazy"/></button><h3>Traitement photo</h3><p>Formation en 18h : correction lumière/couleurs, retouche, détourage, filtres et export réseaux.</p></article><article class="ac-gal-item reveal reveal-zoom" style="--d:180ms"><button class="ac-gal-shot" type="button" data-nom="Design graphique" data-vues="../assets/formation-media/fm-design-graphic.webp" aria-label="Agrandir : Design graphique"><img src="../assets/formation-media/fm-design-graphic.webp" alt="Design graphique" loading="lazy"/></button><h3>Design graphique</h3><p>Formation en 18h : bases du design, affiches et flyers, identité visuelle, Canva et Photoshop.</p></article><article class="ac-gal-item reveal reveal-zoom" style="--d:270ms"><button class="ac-gal-shot" type="button" data-nom="Montage vidéo" data-vues="../assets/formation-media/fm-montage-video.webp" aria-label="Agrandir : Montage vidéo"><img src="../assets/formation-media/fm-montage-video.webp" alt="Montage vidéo" loading="lazy"/></button><h3>Montage vidéo</h3><p>Formation en 20h : découpe et assemblage, transitions, musique et titres, export haute qualité.</p></article></div>
+<div class="ac-gal"><?php foreach ($modules as $i => $m) echo fm_module($m, $i * 90); ?></div>
 </div>
 </section>
 
