@@ -144,32 +144,40 @@
       link.classList.add('active');
       var tab = link.getAttribute('data-tab');
       document.getElementById('panel-' + tab).classList.add('active');
-      var titles = { instruments: 'Instruments', events: 'Événements', gallery: 'Galerie', registrations: 'Inscrits', settings: 'Paramètres' };
+      var titles = { instruments: 'Instruments', events: 'Événements', gallery: 'Galerie', bibliotheque: 'Bibliothèque', 'formation-media': 'Formation Média', registrations: 'Inscrits', settings: 'Paramètres' };
       var leads = {
         instruments: 'Gestion et publication des instruments et équipements sur <b>REATM RECORDS</b>.',
         events: 'Chaque publication part directement sur <b>REATM RECORDS</b> — visible sur le site en quelques minutes.',
         gallery: 'Le mur « Aperçu en images » de la page Production.',
+        bibliotheque: 'Les documents PDF (accords, paroles) de la bibliothèque Academy.',
+        'formation-media': 'Les modules « Nos formations en images » de la page Formation Média.',
         registrations: 'Suivi des participants et demandes d\'inscription, événements et Academy confondus.',
         settings: 'Ton mot de passe et les comptes qui ont accès à ce tableau de bord.',
       };
       document.getElementById('mainTitle').textContent = titles[tab] || '';
       document.getElementById('mainLead').innerHTML = leads[tab] || '';
       if (tab === 'gallery') loadGallery();
+      if (tab === 'bibliotheque') loadBiblio();
+      if (tab === 'formation-media') loadFormationMedia();
       if (tab === 'registrations') loadInscrits();
       if (tab === 'settings') loadAdmins();
     });
   });
 
   // ===================== zones de dépôt de fichiers =====================
-  function wireDrop(dropId, inputId, previewsId, multiple, onChange) {
+  function wireDrop(dropId, inputId, previewsId, multiple, onChange, acceptRegex) {
     var drop = document.getElementById(dropId), input = document.getElementById(inputId), previews = document.getElementById(previewsId);
+    var accept = acceptRegex || /^image\//;
     var files = [];
     function render() {
       previews.innerHTML = '';
       files.forEach(function (f, i) {
-        var url = URL.createObjectURL(f);
         var chip = document.createElement('div'); chip.className = 'preview-chip';
-        chip.innerHTML = '<img src="' + url + '"/><button type="button" aria-label="Retirer">&times;</button>';
+        if (/^image\//.test(f.type)) {
+          chip.innerHTML = '<img src="' + URL.createObjectURL(f) + '"/><button type="button" aria-label="Retirer">&times;</button>';
+        } else {
+          chip.innerHTML = '<span class="preview-file" title="' + escHtml(f.name) + '"><i class="fas fa-file-pdf"></i>' + escHtml(f.name) + '</span><button type="button" aria-label="Retirer">&times;</button>';
+        }
         chip.querySelector('button').addEventListener('click', function () { files.splice(i, 1); render(); });
         previews.appendChild(chip);
       });
@@ -184,7 +192,7 @@
     });
     input.addEventListener('change', function () { addFiles(input.files); input.value = ''; });
     function addFiles(list) {
-      var arr = Array.prototype.slice.call(list).filter(function (f) { return /^image\//.test(f.type); });
+      var arr = Array.prototype.slice.call(list).filter(function (f) { return accept.test(f.type); });
       if (!multiple) { files = arr.slice(0, 1); } else { files = files.concat(arr); }
       render();
     }
@@ -197,6 +205,9 @@
   var instDrop = wireDrop('instDrop', 'instFiles', 'instPreviews', true);
   var evtDrop = wireDrop('evtDrop', 'evtFiles', 'evtPreviews', false, function () { updateEvtPreview(); });
   var galDrop = wireDrop('galDrop', 'galFiles', 'galPreviews', true);
+  var bkPdfDrop = wireDrop('bkPdfDrop', 'bkPdfFile', 'bkPdfPreview', false, null, /^application\/pdf$/);
+  var bkVigDrop = wireDrop('bkVigDrop', 'bkVigFile', 'bkVigPreview', false);
+  var fmDrop = wireDrop('fmDrop', 'fmFiles', 'fmPreviews', false);
 
   function renderExistingChips(containerId, photos, onRemove) {
     var el = document.getElementById(containerId);
@@ -579,6 +590,219 @@
         });
       })
       .catch(function (err) { grid.innerHTML = '<div class="cat-loading">Lecture impossible : ' + escHtml(err.message) + '</div>'; });
+  }
+
+  // ===================== Bibliothèque (documents PDF) =====================
+  var bkType = 'accords';
+  document.querySelectorAll('#bkSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#bkSeg button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      bkType = b.getAttribute('data-val');
+    });
+  });
+
+  var bkEditId = null;
+
+  function resetBkForm() {
+    document.getElementById('bkForm').reset();
+    bkEditId = null;
+    bkPdfDrop.reset();
+    bkVigDrop.reset();
+    renderExistingChips('bkVigExisting', [], function () {});
+    document.getElementById('bkEditBanner').hidden = true;
+    document.getElementById('bkFormTitle').textContent = 'Ajouter un document';
+    document.getElementById('bkSubmitLabel').textContent = 'Publier sur le site';
+    document.getElementById('bkPdfRequis').textContent = '— requis';
+    document.getElementById('bkVigRequis').textContent = "— requise, le serveur ne génère pas d'aperçu depuis le PDF";
+    document.querySelectorAll('#bkSeg button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-val') === 'accords'); });
+    bkType = 'accords';
+  }
+
+  document.getElementById('bkCancelEdit').addEventListener('click', resetBkForm);
+
+  document.getElementById('bkForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('bkSubmit');
+    var titre = document.getElementById('bkTitre').value.trim();
+    if (!titre) { toast('err', 'Le titre est requis.'); return; }
+
+    var fd = new FormData();
+    fd.append('action', bkEditId ? 'update' : 'create');
+    if (bkEditId) fd.append('id', bkEditId);
+    fd.append('titre', titre);
+    fd.append('auteur', document.getElementById('bkAuteur').value.trim());
+    fd.append('type', bkType);
+    fd.append('gamme', document.getElementById('bkGamme').value.trim());
+    var pdfFile = bkPdfDrop.getFiles()[0];
+    if (pdfFile) fd.append('pdf', pdfFile);
+    var vigFile = bkVigDrop.getFiles()[0];
+    if (vigFile) fd.append('vignette', vigFile);
+
+    btn.classList.add('is-loading'); btn.disabled = true;
+    fetch('../api/bibliotheque.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        btn.classList.remove('is-loading'); btn.disabled = false;
+        if (!res.ok) { toast('err', res.body.error || 'Échec de la publication.'); return; }
+        toast('ok', bkEditId ? 'Document mis à jour.' : 'Document publié.');
+        logRow('bkLog', 'ok', titre, bkEditId ? 'Modifié' : 'Ajouté à la bibliothèque');
+        resetBkForm();
+        loadBiblio();
+      })
+      .catch(function () { btn.classList.remove('is-loading'); btn.disabled = false; toast('err', 'Connexion impossible.'); });
+  });
+
+  function entrerEditionBk(item) {
+    bkEditId = item.id;
+    document.getElementById('bkEditBanner').hidden = false;
+    document.getElementById('bkEditTitre').textContent = item.titre;
+    document.getElementById('bkFormTitle').textContent = 'Modifier un document';
+    document.getElementById('bkSubmitLabel').textContent = 'Enregistrer les modifications';
+    document.getElementById('bkPdfRequis').textContent = '— laissez vide pour garder le PDF actuel';
+    document.getElementById('bkVigRequis').textContent = '— laissez vide pour garder la vignette actuelle';
+    document.getElementById('bkTitre').value = item.titre;
+    document.getElementById('bkAuteur').value = item.auteur;
+    document.getElementById('bkGamme').value = item.gamme;
+    document.querySelectorAll('#bkSeg button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-val') === item.type); });
+    bkType = item.type;
+    bkPdfDrop.reset();
+    bkVigDrop.reset();
+    renderExistingChips('bkVigExisting', [item.vignette], function () {});
+    document.getElementById('bkForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function supprimerBk(item) {
+    var fd = new FormData(); fd.append('action', 'delete'); fd.append('id', item.id);
+    return fetch('../api/bibliotheque.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.error) throw new Error(j.error);
+        toast('ok', 'Document supprimé.');
+        logRow('bkLog', 'del', item.titre, 'Retiré de la bibliothèque');
+        loadBiblio();
+      });
+  }
+
+  function loadBiblio() {
+    var list = document.getElementById('bkList');
+    fetch('../api/bibliotheque.php?action=list')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var items = j.items || [];
+        list.innerHTML = '';
+        if (!items.length) { list.innerHTML = '<div class="cat-loading">Bibliothèque vide.</div>'; return; }
+        items.forEach(function (it) {
+          var row = document.createElement('div'); row.className = 'cat-item';
+          row.innerHTML = '<span class="th" style="background-image:url(\'../' + it.vignette + '\')"></span>' +
+            '<span class="tx"><b></b><span></span></span><span class="tag"></span><span class="acts2"></span>';
+          row.querySelector('.tx b').textContent = it.titre;
+          row.querySelector('.tx span').textContent = it.auteur;
+          row.querySelector('.tag').textContent = it.type === 'paroles' ? 'Paroles' : 'Accords';
+          row.querySelector('.acts2').innerHTML = iconeBouton(it.titre);
+          row.querySelector('.acts2 .edit').addEventListener('click', function () { entrerEditionBk(it); });
+          row.querySelector('.acts2 .del').addEventListener('click', function (e) {
+            armerConfirmation(e.currentTarget, function () { row.classList.add('is-busy'); return supprimerBk(it); });
+          });
+          list.appendChild(row);
+        });
+      })
+      .catch(function (err) { list.innerHTML = '<div class="cat-loading">Lecture impossible : ' + escHtml(err.message) + '</div>'; });
+  }
+
+  // ===================== Formation Média (modules « Nos formations en images ») =====================
+  var fmEditId = null;
+
+  function resetFmForm() {
+    document.getElementById('fmForm').reset();
+    fmEditId = null;
+    fmDrop.reset();
+    renderExistingChips('fmExisting', [], function () {});
+    document.getElementById('fmEditBanner').hidden = true;
+    document.getElementById('fmFormTitle').textContent = 'Ajouter une formation';
+    document.getElementById('fmSubmitLabel').textContent = 'Publier sur le site';
+    document.getElementById('fmPhotoRequis').textContent = '— requise';
+  }
+
+  document.getElementById('fmCancelEdit').addEventListener('click', resetFmForm);
+
+  document.getElementById('fmForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('fmSubmit');
+    var titre = document.getElementById('fmTitre').value.trim();
+    if (!titre) { toast('err', 'Le titre est requis.'); return; }
+
+    var fd = new FormData();
+    fd.append('action', fmEditId ? 'update' : 'create');
+    if (fmEditId) fd.append('id', fmEditId);
+    fd.append('titre', titre);
+    fd.append('description', document.getElementById('fmDesc').value.trim());
+    var files = fmDrop.getFiles();
+    if (files[0]) fd.append('photo', files[0]);
+
+    btn.classList.add('is-loading'); btn.disabled = true;
+    fetch('../api/formation_media.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        btn.classList.remove('is-loading'); btn.disabled = false;
+        if (!res.ok) { toast('err', res.body.error || 'Échec de la publication.'); return; }
+        toast('ok', fmEditId ? 'Formation mise à jour.' : 'Formation publiée.');
+        logRow('fmLog', 'ok', titre, fmEditId ? 'Modifiée' : 'Ajoutée à la page');
+        resetFmForm();
+        loadFormationMedia();
+      })
+      .catch(function () { btn.classList.remove('is-loading'); btn.disabled = false; toast('err', 'Connexion impossible.'); });
+  });
+
+  function entrerEditionFm(item) {
+    fmEditId = item.id;
+    document.getElementById('fmEditBanner').hidden = false;
+    document.getElementById('fmEditTitre').textContent = item.titre;
+    document.getElementById('fmFormTitle').textContent = 'Modifier une formation';
+    document.getElementById('fmSubmitLabel').textContent = 'Enregistrer les modifications';
+    document.getElementById('fmPhotoRequis').textContent = '— laissez vide pour garder l\'affiche actuelle';
+    document.getElementById('fmTitre').value = item.titre;
+    document.getElementById('fmDesc').value = item.description;
+    fmDrop.reset();
+    renderExistingChips('fmExisting', item.photo ? [item.photo] : [], function () {});
+    document.getElementById('fmForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function supprimerFm(item) {
+    var fd = new FormData(); fd.append('action', 'delete'); fd.append('id', item.id);
+    return fetch('../api/formation_media.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.error) throw new Error(j.error);
+        toast('ok', 'Formation supprimée.');
+        logRow('fmLog', 'del', item.titre, 'Retirée de la page');
+        loadFormationMedia();
+      });
+  }
+
+  function loadFormationMedia() {
+    var list = document.getElementById('fmList');
+    fetch('../api/formation_media.php?action=list')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var items = j.items || [];
+        list.innerHTML = '';
+        if (!items.length) { list.innerHTML = '<div class="cat-loading">Aucune formation.</div>'; return; }
+        items.forEach(function (it) {
+          var row = document.createElement('div'); row.className = 'cat-item';
+          row.innerHTML = '<span class="th" style="background-image:url(\'../' + it.photo + '\')"></span>' +
+            '<span class="tx"><b></b><span></span></span><span class="acts2"></span>';
+          row.querySelector('.tx b').textContent = it.titre;
+          row.querySelector('.tx span').textContent = it.description;
+          row.querySelector('.acts2').innerHTML = iconeBouton(it.titre);
+          row.querySelector('.acts2 .edit').addEventListener('click', function () { entrerEditionFm(it); });
+          row.querySelector('.acts2 .del').addEventListener('click', function (e) {
+            armerConfirmation(e.currentTarget, function () { row.classList.add('is-busy'); return supprimerFm(it); });
+          });
+          list.appendChild(row);
+        });
+      })
+      .catch(function (err) { list.innerHTML = '<div class="cat-loading">Lecture impossible : ' + escHtml(err.message) + '</div>'; });
   }
 
   // ===================== Inscrits : Événements + Academy =====================

@@ -38,6 +38,33 @@ function reatm_save_upload(array $file, string $prefix): ?string {
   return rtrim($cfg['upload_url'], '/') . '/' . $name;
 }
 
+/** Enregistre un PDF téléversé tel quel (pas d'image à retraiter). Renvoie le chemin web relatif, ou null. */
+function reatm_save_pdf_upload(array $file, string $prefix): ?string {
+  if (!isset($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) return null;
+  $finfo = @finfo_open(FILEINFO_MIME_TYPE);
+  $mime = $finfo ? finfo_file($finfo, $file['tmp_name']) : null;
+  if ($finfo) finfo_close($finfo);
+  if ($mime !== 'application/pdf') return null;
+
+  $cfg = reatm_config();
+  if (!is_dir($cfg['upload_dir'])) mkdir($cfg['upload_dir'], 0755, true);
+
+  $safePrefix = preg_replace('/[^a-z0-9\-]/i', '-', $prefix);
+  $name = $safePrefix . '-' . bin2hex(random_bytes(4)) . '.pdf';
+  $path = rtrim($cfg['upload_dir'], '/') . '/' . $name;
+  if (!move_uploaded_file($file['tmp_name'], $path)) return null;
+
+  return rtrim($cfg['upload_url'], '/') . '/' . $name;
+}
+
+/** Estimation du nombre de pages d'un PDF (compte les objets /Type /Page). Repli sur 1 si indétectable. */
+function reatm_pdf_page_count(string $absolutePath): int {
+  $content = @file_get_contents($absolutePath);
+  if ($content === false) return 1;
+  $count = preg_match_all('/\/Type\s*\/Page(?!s)/', $content);
+  return $count > 0 ? $count : 1;
+}
+
 /** Supprime un fichier d'upload si son chemin pointe bien dans le dossier uploads (jamais ailleurs). */
 function reatm_delete_upload(?string $webPath): void {
   if (!$webPath) return;
