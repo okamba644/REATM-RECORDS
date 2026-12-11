@@ -84,5 +84,32 @@ if (!column_exists($pdo, $driver, 'academy_enrollments', 'statut')) {
   $done[] = 'academy_enrollments.statut existait déjà.';
 }
 
+// Mur de photos de la page Production : la table peut ne pas encore exister,
+// et si elle est vide on la peuple avec les 15 photos actuellement codées en dur.
+$pdo->exec($driver === 'sqlite'
+  ? "CREATE TABLE IF NOT EXISTS production_gallery (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      chemin TEXT NOT NULL,
+      ordre INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )"
+  : "CREATE TABLE IF NOT EXISTS production_gallery (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      chemin VARCHAR(255) NOT NULL,
+      ordre INT DEFAULT 0,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+);
+$galleryCount = (int)$pdo->query('SELECT COUNT(*) FROM production_gallery')->fetchColumn();
+if ($galleryCount === 0) {
+  $stmt = $pdo->prepare('INSERT INTO production_gallery (chemin, ordre) VALUES (?,?)');
+  for ($i = 1; $i <= 15; $i++) {
+    $stmt->execute(["assets/ip-photos/ip-$i.webp", $i - 1]);
+  }
+  $done[] = 'production_gallery créée et peuplée avec les 15 photos existantes.';
+} else {
+  $done[] = "production_gallery existait déjà ($galleryCount photo(s)).";
+}
+
 header('Content-Type: text/plain; charset=utf-8');
 echo "Migration v2 terminée :\n- " . implode("\n- ", $done) . "\n";

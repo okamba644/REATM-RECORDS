@@ -63,6 +63,14 @@ CREATE TABLE IF NOT EXISTS academy_enrollments (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Mur de photos « Aperçu en images » (page Production), alimenté par l'admin.
+CREATE TABLE IF NOT EXISTS production_gallery (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  chemin VARCHAR(255) NOT NULL,
+  ordre INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS registrations (
   id INT AUTO_INCREMENT PRIMARY KEY,
   event_id INT NULL,

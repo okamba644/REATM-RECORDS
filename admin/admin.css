@@ -419,6 +419,19 @@ button{font-family:inherit}
 .inst-card .ic-tag{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--muted)}
 .inst-card.is-busy{opacity:.45;pointer-events:none}
 
+/* ===================== Galerie (mur de photos Production) ===================== */
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:560px;overflow-y:auto;padding-right:4px}
+.gal-card{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--border);aspect-ratio:1;background-size:cover;background-position:center;background-color:rgba(255,255,255,.04)}
+.gal-card.is-busy{opacity:.4;pointer-events:none}
+.gal-card .gal-del{
+  position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .2s ease,background-color .2s ease;
+}
+.gal-card .gal-del svg{width:12px;height:12px}
+.gal-card:hover .gal-del,.gal-card .gal-del.confirm{opacity:1}
+.gal-card .gal-del:hover{background:var(--red)}
+.gal-card .gal-del.confirm{background:var(--red);width:auto;border-radius:13px;padding:0 10px;font-size:10px;font-weight:700}
+
 /* ===================== Tableau Inscrits ===================== */
 .table-scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--border)}
 table.data-table{width:100%;border-collapse:collapse;min-width:640px;font-size:12.5px}
