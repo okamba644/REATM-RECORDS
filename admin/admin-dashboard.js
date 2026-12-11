@@ -144,15 +144,17 @@
       link.classList.add('active');
       var tab = link.getAttribute('data-tab');
       document.getElementById('panel-' + tab).classList.add('active');
-      var titles = { instruments: 'Instruments', events: 'Événements', registrations: 'Inscrits', settings: 'Paramètres' };
+      var titles = { instruments: 'Instruments', events: 'Événements', gallery: 'Galerie', registrations: 'Inscrits', settings: 'Paramètres' };
       var leads = {
         instruments: 'Gestion et publication des instruments et équipements sur <b>REATM RECORDS</b>.',
         events: 'Chaque publication part directement sur <b>REATM RECORDS</b> — visible sur le site en quelques minutes.',
+        gallery: 'Le mur « Aperçu en images » de la page Production.',
         registrations: 'Suivi des participants et demandes d\'inscription, événements et Academy confondus.',
         settings: 'Ton mot de passe et les comptes qui ont accès à ce tableau de bord.',
       };
       document.getElementById('mainTitle').textContent = titles[tab] || '';
       document.getElementById('mainLead').innerHTML = leads[tab] || '';
+      if (tab === 'gallery') loadGallery();
       if (tab === 'registrations') loadInscrits();
       if (tab === 'settings') loadAdmins();
     });
@@ -194,6 +196,7 @@
 
   var instDrop = wireDrop('instDrop', 'instFiles', 'instPreviews', true);
   var evtDrop = wireDrop('evtDrop', 'evtFiles', 'evtPreviews', false, function () { updateEvtPreview(); });
+  var galDrop = wireDrop('galDrop', 'galFiles', 'galPreviews', true);
 
   function renderExistingChips(containerId, photos, onRemove) {
     var el = document.getElementById(containerId);
@@ -519,6 +522,63 @@
         });
       })
       .catch(function (err) { list.innerHTML = '<div class="cat-loading">Lecture impossible : ' + escHtml(err.message) + '</div>'; });
+  }
+
+  // ===================== Galerie (mur « Aperçu en images », page Production) =====================
+  document.getElementById('galSubmit').addEventListener('click', function () {
+    var btn = document.getElementById('galSubmit');
+    var files = galDrop.getFiles();
+    if (!files.length) { toast('err', 'Ajoutez au moins une photo.'); return; }
+
+    var fd = new FormData();
+    fd.append('action', 'create');
+    files.forEach(function (f) { fd.append('photos[]', f); });
+
+    btn.classList.add('is-loading'); btn.disabled = true;
+    fetch('../api/production_gallery.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        btn.classList.remove('is-loading'); btn.disabled = false;
+        if (!res.ok) { toast('err', res.body.error || 'Échec de la publication.'); return; }
+        toast('ok', (res.body.items.length > 1 ? 'Photos ajoutées.' : 'Photo ajoutée.'));
+        logRow('galLog', 'ok', 'Galerie', res.body.items.length + ' photo(s) ajoutée(s)');
+        galDrop.reset();
+        loadGallery();
+      })
+      .catch(function () { btn.classList.remove('is-loading'); btn.disabled = false; toast('err', 'Connexion impossible.'); });
+  });
+
+  function supprimerPhotoGalerie(item) {
+    var fd = new FormData(); fd.append('action', 'delete'); fd.append('id', item.id);
+    return fetch('../api/production_gallery.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.error) throw new Error(j.error);
+        toast('ok', 'Photo supprimée.');
+        logRow('galLog', 'del', 'Galerie', 'Photo retirée du mur');
+        loadGallery();
+      });
+  }
+
+  function loadGallery() {
+    var grid = document.getElementById('galGrid');
+    fetch('../api/production_gallery.php?action=list')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var items = j.items || [];
+        grid.innerHTML = '';
+        if (!items.length) { grid.innerHTML = '<div class="cat-loading">Aucune photo pour l’instant.</div>'; return; }
+        items.forEach(function (it) {
+          var card = document.createElement('div'); card.className = 'gal-card';
+          card.style.backgroundImage = "url('../" + it.chemin + "')";
+          card.innerHTML = '<button type="button" class="gal-del" title="Supprimer" aria-label="Supprimer cette photo">' + SVG_TRASH + '</button>';
+          card.querySelector('.gal-del').addEventListener('click', function (e) {
+            armerConfirmation(e.currentTarget, function () { card.classList.add('is-busy'); return supprimerPhotoGalerie(it); });
+          });
+          grid.appendChild(card);
+        });
+      })
+      .catch(function (err) { grid.innerHTML = '<div class="cat-loading">Lecture impossible : ' + escHtml(err.message) + '</div>'; });
   }
 
   // ===================== Inscrits : Événements + Academy =====================

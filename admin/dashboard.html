@@ -10,7 +10,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
-<link rel="stylesheet" href="admin.css?v=5"/>
+<link rel="stylesheet" href="admin.css?v=6"/>
 </head>
 <body>
 
@@ -31,6 +31,10 @@
         <button class="tb-tab" data-tab="events">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           Événements
+        </button>
+        <button class="tb-tab" data-tab="gallery">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="15" height="15" rx="2.2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 15l4-4 3 3 3-3.5 5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 8v10a2.2 2.2 0 0 1-2.2 2.2H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Galerie
         </button>
         <button class="tb-tab" data-tab="registrations">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -259,6 +263,38 @@
       </div>
     </section>
 
+    <!-- ----- Galerie : mur de photos « Aperçu en images » (page Production) ----- -->
+    <section class="panel" id="panel-gallery">
+      <div class="grid-2">
+        <div class="card glass">
+          <h2>Ajouter des photos</h2>
+          <p class="hint">Elles rejoignent le mur « Aperçu en images de nos précédentes sessions » sur la page Production.</p>
+          <div class="drop" id="galDrop">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <p><b>Cliquez</b> ou déposez des photos ici</p>
+            <input type="file" id="galFiles" accept="image/*" multiple/>
+          </div>
+          <div class="previews" id="galPreviews"></div>
+          <button type="button" class="btn-main" id="galSubmit" style="margin-top:16px">
+            <span class="label" id="galSubmitLabel">Publier sur le site</span><span class="spin" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div>
+          <div class="card glass" style="margin-bottom:20px">
+            <h2>Déjà en ligne</h2>
+            <p class="hint">Dans l'ordre d'affichage du mur. Cliquez pour retirer une photo.</p>
+            <div class="gal-grid" id="galGrid"><div class="cat-loading">Chargement…</div></div>
+          </div>
+          <div class="card glass">
+            <h2>Journal</h2>
+            <p class="hint">Le détail de chaque action, dans l'ordre.</p>
+            <div class="log" id="galLog"><div class="log-empty">Rien publié pour l'instant.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ----- Inscrits : événements + academy ----- -->
     <section class="panel" id="panel-registrations">
       <div class="stat-row">
@@ -446,6 +482,6 @@
 .edit-close{position:absolute;top:12px;right:12px;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer}
 </style>
 
-<script src="admin-dashboard.js?v=8"></script>
+<script src="admin-dashboard.js?v=9"></script>
 </body>
 </html>
