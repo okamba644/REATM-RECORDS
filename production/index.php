@@ -45,7 +45,8 @@ foreach ($galleryPhotos as $i => $chemin) {
 <meta name="twitter:description" content="REATM Production, la cuisine créative de la maison : podcasts, émissions, programmes, courts métrages et contenus musicaux."/>
 <meta name="twitter:image" content="https://reatmrecords.com/assets/logo.png"/>
 <title>REATM Production | REATM RECORDS</title>
-<link rel="icon" href="../assets/logo.png"/>
+<link rel="icon" href="../assets/icon-192.png"/>
+<link rel="apple-touch-icon" href="../assets/icon-180.png"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
