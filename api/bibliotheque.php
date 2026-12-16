@@ -53,15 +53,16 @@ if ($action === 'create' || $action === 'update') {
   if ($titre === '') { http_response_code(400); echo json_encode(['error' => 'Le titre est requis.']); exit; }
 
   $fichierPdf = null;
+  $fichierPdfAbs = null;
   $taille = null;
   $pages = null;
   if (!empty($_FILES['pdf']['tmp_name'])) {
     $fichierPdf = reatm_save_pdf_upload($_FILES['pdf'], 'biblio');
     if (!$fichierPdf) { http_response_code(400); echo json_encode(['error' => 'Le fichier doit être un PDF valide.']); exit; }
     $cfg = reatm_config();
-    $abs = rtrim($cfg['upload_dir'], '/') . '/' . basename($fichierPdf);
-    $taille = filesize($abs) ?: 0;
-    $pages = reatm_pdf_page_count($abs);
+    $fichierPdfAbs = rtrim($cfg['upload_dir'], '/') . '/' . basename($fichierPdf);
+    $taille = filesize($fichierPdfAbs) ?: 0;
+    $pages = reatm_pdf_page_count($fichierPdfAbs);
   }
   if (!empty($_POST['pages']) && (int)$_POST['pages'] > 0) $pages = (int)$_POST['pages'];
 
@@ -70,12 +71,16 @@ if ($action === 'create' || $action === 'update') {
     $vignette = reatm_save_upload($_FILES['vignette'], 'biblio-vignette');
     if (!$vignette) { http_response_code(400); echo json_encode(['error' => 'La vignette doit être une image valide.']); exit; }
   }
+  // pas de vignette fournie : on tente une capture automatique de la première page du PDF
+  if (!$vignette && $fichierPdfAbs) {
+    $vignette = reatm_pdf_first_page_thumbnail($fichierPdfAbs, 'biblio-auto');
+  }
 
   $cle = bk_cle($titre, $auteur, $gamme, $type);
 
   if ($action === 'create') {
     if (!$fichierPdf) { http_response_code(400); echo json_encode(['error' => 'Le PDF est requis.']); exit; }
-    if (!$vignette) { http_response_code(400); echo json_encode(['error' => "La vignette (image de couverture) est requise : le serveur ne peut pas générer d'aperçu automatiquement depuis le PDF."]); exit; }
+    if (!$vignette) { http_response_code(400); echo json_encode(['error' => "Impossible de générer une image de couverture automatiquement depuis ce PDF sur ce serveur : merci d'en fournir une manuellement."]); exit; }
     $maxOrdre = (int)$pdo->query('SELECT COALESCE(MAX(ordre),-1) FROM bibliotheque_docs')->fetchColumn();
     $stmt = $pdo->prepare('INSERT INTO bibliotheque_docs (titre, auteur, type, gamme, fichier_pdf, vignette, pages, taille_octets, cle, ordre) VALUES (?,?,?,?,?,?,?,?,?,?)');
     $stmt->execute([$titre, $auteur, $type, $gamme, $fichierPdf, $vignette, $pages ?: 1, $taille ?: 0, $cle, $maxOrdre + 1]);
