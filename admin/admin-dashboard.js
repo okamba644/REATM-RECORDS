@@ -614,7 +614,7 @@
     document.getElementById('bkFormTitle').textContent = 'Ajouter un document';
     document.getElementById('bkSubmitLabel').textContent = 'Publier sur le site';
     document.getElementById('bkPdfRequis').textContent = '— requis';
-    document.getElementById('bkVigRequis').textContent = "— requise, le serveur ne génère pas d'aperçu depuis le PDF";
+    document.getElementById('bkVigRequis').textContent = '— optionnelle : sans image, une capture de la 1ʳᵉ page du PDF est utilisée automatiquement';
     document.querySelectorAll('#bkSeg button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-val') === 'accords'); });
     bkType = 'accords';
   }
