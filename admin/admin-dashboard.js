@@ -209,6 +209,41 @@
   var bkVigDrop = wireDrop('bkVigDrop', 'bkVigFile', 'bkVigPreview', false);
   var fmDrop = wireDrop('fmDrop', 'fmFiles', 'fmPreviews', false);
 
+  // Capture de la 1ʳᵉ page d'un PDF dans le navigateur (évite toute dépendance à un
+  // binaire serveur comme pdftoppm/Ghostscript, absent ou peu fiable sur certains
+  // hébergements mutualisés) : utilisée comme couverture quand l'admin n'en fournit pas.
+  if (typeof pdfjsLib !== 'undefined') {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+  function genererCouverturePdf(file) {
+    if (typeof pdfjsLib === 'undefined') return Promise.resolve(null);
+    return file.arrayBuffer().then(function (buf) {
+      return pdfjsLib.getDocument({ data: buf }).promise;
+    }).then(function (pdf) {
+      return pdf.getPage(1);
+    }).then(function (page) {
+      var base = page.getViewport({ scale: 1 });
+      var scale = Math.min(3, 1400 / base.width);
+      var viewport = page.getViewport({ scale: scale });
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      return page.render({ canvasContext: ctx, viewport: viewport }).promise.then(function () {
+        return new Promise(function (resolve) {
+          canvas.toBlob(function (blob) {
+            resolve(blob ? new File([blob], 'couverture-auto.jpg', { type: 'image/jpeg' }) : null);
+          }, 'image/jpeg', 0.86);
+        });
+      });
+    }).catch(function (err) {
+      console.error('Génération de couverture automatique impossible :', err);
+      return null;
+    });
+  }
+
   function renderExistingChips(containerId, photos, onRemove) {
     var el = document.getElementById(containerId);
     el.innerHTML = '';
@@ -627,21 +662,24 @@
     var titre = document.getElementById('bkTitre').value.trim();
     if (!titre) { toast('err', 'Le titre est requis.'); return; }
 
-    var fd = new FormData();
-    fd.append('action', bkEditId ? 'update' : 'create');
-    if (bkEditId) fd.append('id', bkEditId);
-    fd.append('titre', titre);
-    fd.append('auteur', document.getElementById('bkAuteur').value.trim());
-    fd.append('type', bkType);
-    fd.append('gamme', document.getElementById('bkGamme').value.trim());
     var pdfFile = bkPdfDrop.getFiles()[0];
-    if (pdfFile) fd.append('pdf', pdfFile);
     var vigFile = bkVigDrop.getFiles()[0];
-    if (vigFile) fd.append('vignette', vigFile);
 
     btn.classList.add('is-loading'); btn.disabled = true;
-    fetch('../api/bibliotheque.php', { method: 'POST', body: fd })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+    Promise.resolve(!vigFile && pdfFile ? genererCouverturePdf(pdfFile) : vigFile || null)
+      .then(function (finalVigFile) {
+        var fd = new FormData();
+        fd.append('action', bkEditId ? 'update' : 'create');
+        if (bkEditId) fd.append('id', bkEditId);
+        fd.append('titre', titre);
+        fd.append('auteur', document.getElementById('bkAuteur').value.trim());
+        fd.append('type', bkType);
+        fd.append('gamme', document.getElementById('bkGamme').value.trim());
+        if (pdfFile) fd.append('pdf', pdfFile);
+        if (finalVigFile) fd.append('vignette', finalVigFile);
+        return fetch('../api/bibliotheque.php', { method: 'POST', body: fd })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); });
+      })
       .then(function (res) {
         btn.classList.remove('is-loading'); btn.disabled = false;
         if (!res.ok) { toast('err', res.body.error || 'Échec de la publication.'); return; }
