@@ -76,27 +76,27 @@ function bk_card(array $d, int $delai): string {
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* appel final, repris de la page Academy */
-.ac-cta{background:#EFF6FF;color:#111111;position:relative;overflow:hidden}
+.ac-cta{background:#97d6df;color:#111111;position:relative;overflow:hidden}
 .ac-cta::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(640px circle at 50% 120%,rgba(37,99,235,.12),transparent 66%)}
+  background:radial-gradient(640px circle at 50% 120%,rgba(151,214,223,.12),transparent 66%)}
 .ac-cta .wrap{position:relative;z-index:2}
-.ac-cta .btn-acc{background:#2563EB;color:#fff}
-.ac-cta .btn-acc:hover{box-shadow:0 16px 34px rgba(37,99,235,.3)}
+.ac-cta .btn-acc{background:#97d6df;color:#fff}
+.ac-cta .btn-acc:hover{box-shadow:0 16px 34px rgba(151,214,223,.3)}
 .phero{background:#F7F8FA;color:#111111;min-height:52vh}
 /* ----- le cadre se partage en deux -----
    La mécanique de la coupe vit dans la feuille partagée (« CADRE EN BIAIS ») ;
    la page n'en règle que les couleurs et l'image. */
 .phero{
   --ph-h1:clamp(34px,5.4vw,80px);
-  --ph-trait:#2563EB;
-  --ph-encre:#93C5FD;
-  --ph-lien:#93C5FD;
+  --ph-trait:#97d6df;
+  --ph-encre:#97d6df;
+  --ph-lien:#97d6df;
   --ph-voile:linear-gradient(115deg,rgba(8,13,26,.66) 0%,rgba(8,13,26,.38) 46%,rgba(8,13,26,.58) 100%),
-             radial-gradient(760px circle at 78% 24%,rgba(37,99,235,.26),transparent 68%);
+             radial-gradient(760px circle at 78% 24%,rgba(151,214,223,.26),transparent 68%);
 }
 .phero-bg{background-image:url('../assets/academy-cours.jpg');background-position:center 45%}
 @media(max-width:980px){.ph-side{background-image:url('../assets/academy-cours.jpg');background-position:center 45%}}
-.phero h1 em{color:#2563EB}
+.phero h1 em{color:#97d6df}
 .phero .sub{color:#4b5563}
 .phero .crumbs{color:#6b7280}
 
@@ -107,26 +107,26 @@ function bk_card(array $d, int $delai): string {
 .bk-champ{position:relative;flex:1 1 320px;min-width:0}
 .bk-champ i{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:#9aa3b2;font-size:14px;pointer-events:none}
 .bk-champ input{
-  width:100%;border:1px solid #DBE7FB;border-radius:999px;background:#fff;
+  width:100%;border:1px solid #97d6df;border-radius:999px;background:#fff;
   padding:14px 46px 14px 46px;font:inherit;font-size:14.5px;color:#111;
   transition:border-color .3s ease,box-shadow .3s ease;
 }
 .bk-champ input::placeholder{color:#9aa3b2}
-.bk-champ input:focus{outline:none;border-color:#2563EB;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.bk-champ input:focus{outline:none;border-color:#97d6df;box-shadow:0 0 0 4px rgba(151,214,223,.12)}
 .bk-vider{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;
   border:0;border-radius:50%;background:#EEF2F7;color:#5b6472;cursor:pointer;display:none;place-items:center;font-size:12px}
 .bk-champ.rempli .bk-vider{display:grid}
-.bk-vider:hover{background:#2563EB;color:#fff}
+.bk-vider:hover{background:#97d6df;color:#fff}
 .bk-chips{display:flex;gap:8px;flex-wrap:wrap}
 .bk-chips button{
-  border:1px solid #DBE7FB;background:#fff;color:#5b6472;border-radius:999px;
+  border:1px solid #97d6df;background:#fff;color:#5b6472;border-radius:999px;
   padding:11px 18px;font:inherit;font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;
   cursor:pointer;transition:all .3s ease;
 }
-.bk-chips button:hover{border-color:#2563EB;color:#2563EB}
-.bk-chips button[aria-pressed="true"]{background:#2563EB;border-color:#2563EB;color:#fff}
+.bk-chips button:hover{border-color:#97d6df;color:#97d6df}
+.bk-chips button[aria-pressed="true"]{background:#97d6df;border-color:#97d6df;color:#fff}
 .bk-compte{font-size:12.5px;color:#5b6472;margin-left:auto;white-space:nowrap}
-.bk-compte b{color:#2563EB}
+.bk-compte b{color:#97d6df}
 
 /* ----- la grille de documents ----- */
 /* la grille suit la barre de recherche de près : le catalogue est le sujet */
@@ -137,7 +137,7 @@ function bk_card(array $d, int $delai): string {
   display:flex;flex-direction:column;background:#fff;border:1px solid #E6EAF0;border-radius:20px;
   overflow:hidden;transition:transform .5s cubic-bezier(.16,1,.3,1),border-color .4s ease,box-shadow .5s ease;
 }
-.bk:hover{transform:translateY(-8px);border-color:#2563EB;box-shadow:0 24px 50px rgba(37,99,235,.14)}
+.bk:hover{transform:translateY(-8px);border-color:#97d6df;box-shadow:0 24px 50px rgba(151,214,223,.14)}
 .bk[hidden]{display:none}
 /* la vignette montre la vraie première page : on sait ce qu'on télécharge */
 .bk-vue{display:block;position:relative;background:#F2F5F9;border-bottom:1px solid #E6EAF0;overflow:hidden}
@@ -145,13 +145,13 @@ function bk_card(array $d, int $delai): string {
 .bk:hover .bk-vue img{transform:scale(1.035)}
 .bk-vue::after{
   content:"Aperçu";position:absolute;inset:0;display:grid;place-items:center;
-  background:rgba(37,99,235,.88);color:#fff;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  background:rgba(151,214,223,.88);color:#fff;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
   opacity:0;transition:opacity .4s ease;
 }
 .bk-vue:hover::after,.bk-vue:focus-visible::after{opacity:1}
 .bk-corps{padding:20px 20px 0;flex:1 0 auto}
 .bk-type{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;
-  padding:5px 11px;border-radius:999px;background:rgba(37,99,235,.10);color:#2563EB;margin-bottom:12px}
+  padding:5px 11px;border-radius:999px;background:rgba(151,214,223,.10);color:#97d6df;margin-bottom:12px}
 .bk[data-type="paroles"] .bk-type{background:rgba(68,121,127,.12);color:#3d6c71}
 .bk h3{font-size:17.5px;font-weight:700;letter-spacing:-.3px;line-height:1.3;margin-bottom:6px}
 .bk .bk-aut{font-size:13px;color:#5b6472;margin-bottom:14px}
@@ -163,19 +163,19 @@ function bk_card(array $d, int $delai): string {
   border-radius:11px;padding:12px 10px;font-size:12.6px;font-weight:600;text-align:center;
   transition:all .35s ease;
 }
-.bk-dl{background:#2563EB;color:#fff}
-.bk-dl:hover{background:#1d4ed8;box-shadow:0 12px 26px rgba(37,99,235,.3)}
-.bk-ap{border:1px solid #DBE7FB;color:#2563EB;background:#fff}
-.bk-ap:hover{border-color:#2563EB;background:rgba(37,99,235,.06)}
+.bk-dl{background:#97d6df;color:#fff}
+.bk-dl:hover{background:#97d6df;box-shadow:0 12px 26px rgba(151,214,223,.3)}
+.bk-ap{border:1px solid #97d6df;color:#97d6df;background:#fff}
+.bk-ap:hover{border-color:#97d6df;background:rgba(151,214,223,.06)}
 /* ----- rien trouvé ----- */
 .bk-vide{display:none;text-align:center;padding:70px 20px}
 .bk-vide.on{display:block}
 .bk-vide i{font-size:34px;color:#c7d2e2;margin-bottom:18px;display:block}
 .bk-vide h3{font-size:20px;font-weight:700;margin-bottom:8px}
 .bk-vide p{font-size:13.5px;color:#5b6472}
-.bk-vide button{margin-top:18px;border:1px solid #2563EB;background:#fff;color:#2563EB;border-radius:999px;
+.bk-vide button{margin-top:18px;border:1px solid #97d6df;background:#fff;color:#97d6df;border-radius:999px;
   padding:11px 22px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.bk-vide button:hover{background:#2563EB;color:#fff}
+.bk-vide button:hover{background:#97d6df;color:#fff}
 
 /* ----- la liseuse ----- */
 .lis{position:fixed;inset:0;z-index:300;display:none}
@@ -196,12 +196,12 @@ function bk_card(array $d, int $delai): string {
 .lis-tete .bk-dl{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:10px 16px;font-size:12.6px;font-weight:600}
 .lis-fermer{flex:0 0 auto;width:40px;height:40px;border:1px solid #E6EAF0;border-radius:11px;background:#fff;
   color:#5b6472;cursor:pointer;font-size:15px;transition:all .3s ease}
-.lis-fermer:hover{background:#2563EB;border-color:#2563EB;color:#fff}
+.lis-fermer:hover{background:#97d6df;border-color:#97d6df;color:#fff}
 .lis-pages{flex:1 1 auto;overflow:auto;background:#EEF1F6;padding:18px;display:grid;gap:18px;justify-items:center}
 .lis-pages img{display:block;width:100%;max-width:760px;height:auto;border:1px solid #DDE3EC;border-radius:8px;
   box-shadow:0 10px 30px rgba(16,24,40,.12);background:#fff}
 .lis-pied{flex:0 0 auto;padding:12px 18px;border-top:1px solid #E6EAF0;text-align:center;font-size:12px;color:#5b6472}
-.lis-pied a{color:#2563EB;font-weight:600}
+.lis-pied a{color:#97d6df;font-weight:600}
 body.lis-ouverte{overflow:hidden}
 
 @media(max-width:1080px){.bk-grille{grid-template-columns:repeat(2,1fr)}.bk-bar{top:64px}}
@@ -216,7 +216,7 @@ body.lis-ouverte{overflow:hidden}
 </style>
 
 </head>
-<body data-entity="academy" style="--veil-in:#2563EB">
+<body data-entity="academy" style="--veil-in:#97d6df">
 <div class="veil-in" aria-hidden="true"></div>
 <div class="veil" aria-hidden="true"></div>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">

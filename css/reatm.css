@@ -937,7 +937,7 @@ footer .wrap{position:relative;z-index:2}
 body{--acc:#e11b22;--acc-img:#FF4A50;--glow:rgba(225,27,34,.24)}
 body[data-entity]{--acc:#111111;--acc-img:#ffffff;--glow:rgba(0,0,0,.18)}
 body[data-entity="studio"]{--acc:#e11b22;--acc-img:#FF4A50;--glow:rgba(225,27,34,.26)}
-body[data-entity="academy"]{--acc:#2563EB;--acc-img:#93C5FD;--glow:rgba(37,99,235,.32)}
+body[data-entity="academy"]{--acc:#97d6df;--acc-img:#97d6df;--glow:rgba(151,214,223,.32)}
 body[data-entity="production"]{--acc:#FACC15;--acc-img:#FACC15;--glow:rgba(250,204,21,.34)}
 body[data-entity="store"]{--acc:#111111;--acc-img:#ffffff;--glow:rgba(17,17,17,.14)}
 body[data-entity="events"]{--acc:#FFE3B8;--acc-img:#FFE3B8;--glow:rgba(255,205,140,.34)}
@@ -1256,9 +1256,9 @@ html.tx-ready .veil-in{transform:translateY(-101%);opacity:0}
    l'accent rouge et jaune de la maison.
    ========================================================= */
 body[data-entity="academy"] .f-tinted{
-  --facc:#2563EB;--facc-2:#60A5FA;
-  --facc-soft:rgba(37,99,235,.16);--facc-line:rgba(37,99,235,.34);
-  --faura-1:rgba(37,99,235,.30);--faura-2:rgba(96,165,250,.20);
+  --facc:#97d6df;--facc-2:#97d6df;
+  --facc-soft:rgba(151,214,223,.16);--facc-line:rgba(151,214,223,.34);
+  --faura-1:rgba(151,214,223,.30);--faura-2:rgba(151,214,223,.20);
 }
 body[data-entity="production"] .f-tinted{
   --facc:#FACC15;--facc-2:#FDE047;
