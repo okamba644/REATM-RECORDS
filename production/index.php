@@ -453,7 +453,7 @@ html[data-theme="dark"] .pr-kitchen .pcard .tagline{color:#FACC15}
 </footer>
 
 <button class="fab" id="fab" aria-label="Revenir en haut"><i class="fas fa-arrow-up"></i></button>
-<script src="../js/reatm.js?v=80"></script>
+<script src="../js/reatm.js?v=81"></script>
 <script>
 (function(){
   var el=document.getElementById('prBuild');

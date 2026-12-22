@@ -387,7 +387,7 @@ function event_block(array $e): string {
 </footer>
 
 <button class="fab" id="fab" aria-label="Revenir en haut"><i class="fas fa-arrow-up"></i></button>
-<script src="../js/reatm.js?v=80"></script>
+<script src="../js/reatm.js?v=81"></script>
 
 <dialog id="registerDialog" class="reg-dialog">
   <form id="registerForm" method="dialog">

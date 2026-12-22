@@ -437,7 +437,7 @@ body.lis-ouverte{overflow:hidden}
 </footer>
 
 <button class="fab" id="fab" aria-label="Revenir en haut"><i class="fas fa-arrow-up"></i></button>
-<script src="../js/reatm.js?v=80"></script>
+<script src="../js/reatm.js?v=81"></script>
 <script>
 /* ===== Bibliothèque : recherche, filtre et liseuse =====
    Tout part du DOM : chaque fiche porte ses mots-clés et ses pages, donc la

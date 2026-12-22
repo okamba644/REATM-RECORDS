@@ -272,8 +272,7 @@
      barres verticales. La visionneuse est montée une seule fois et sert
      tous les déclencheurs de la page. */
   (function(){
-    var ouvreurs=document.querySelectorAll('[data-vues]');
-    if(!ouvreurs.length)return;
+    if(!document.querySelector('[data-vues]'))return;
 
     var lb=document.createElement('div');
     lb.className='lb'; lb.hidden=true;
@@ -333,8 +332,11 @@
       if(rendu&&rendu.focus)rendu.focus();
       rendu=null;
     }
-    [].forEach.call(ouvreurs,function(d){
-      d.addEventListener('click',function(){ouvre(d);});
+    /* délégué sur document : fonctionne aussi pour un déclencheur ajouté
+       après coup (ex. un carrousel qui régénère ses images au clic d'un onglet) */
+    document.addEventListener('click',function(e){
+      var d=e.target.closest('[data-vues]');
+      if(d)ouvre(d);
     });
     lb.querySelector('.lb-x').addEventListener('click',ferme);
     lb.querySelector('.lb-fond').addEventListener('click',ferme);
