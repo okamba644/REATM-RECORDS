@@ -52,8 +52,11 @@ if ($action === 'create' || $action === 'update') {
   }
 
   if ($action === 'create') {
-    $stmt = $pdo->prepare('INSERT INTO store_items (section, nom, categorie, reference, affichage_entier, etat) VALUES (?,?,?,?,?,?)');
-    $stmt->execute([$section, $nom, $categorie, $reference, $affichageEntier, $etat]);
+    $stmt = $pdo->prepare('SELECT COALESCE(MAX(ordre),-1) FROM store_items WHERE section=?');
+    $stmt->execute([$section]);
+    $ordre = (int)$stmt->fetchColumn() + 1;
+    $stmt = $pdo->prepare('INSERT INTO store_items (section, nom, categorie, reference, affichage_entier, etat, ordre) VALUES (?,?,?,?,?,?,?)');
+    $stmt->execute([$section, $nom, $categorie, $reference, $affichageEntier, $etat, $ordre]);
     $id = (int)$pdo->lastInsertId();
   } else {
     if (!$id) { http_response_code(400); echo json_encode(['error' => 'id manquant.']); exit; }
@@ -113,6 +116,17 @@ if ($action === 'delete') {
   foreach ($stmt->fetchAll() as $row) reatm_delete_upload($row['chemin']);
   $stmt = $pdo->prepare('DELETE FROM store_items WHERE id=?');
   $stmt->execute([$id]);
+  echo json_encode(['ok' => true]);
+  exit;
+}
+
+if ($action === 'reorder') {
+  $ids = json_decode($_POST['ids'] ?? '[]', true);
+  if (!is_array($ids) || !$ids) { http_response_code(400); echo json_encode(['error' => 'ids manquant.']); exit; }
+  $stmt = $pdo->prepare('UPDATE store_items SET ordre=? WHERE id=?');
+  foreach ($ids as $pos => $itemId) {
+    $stmt->execute([$pos, (int)$itemId]);
+  }
   echo json_encode(['ok' => true]);
   exit;
 }

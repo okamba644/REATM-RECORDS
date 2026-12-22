@@ -391,6 +391,7 @@ button{font-family:inherit}
 .filter-bar .fb-search input:focus{outline:none;border-color:var(--red)}
 .filter-bar select{padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:#fff;font-size:12.5px;font-family:inherit;flex:0 0 auto;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23ffffff' stroke-opacity='.5' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px;cursor:pointer}
 .filter-bar select:focus{outline:none;border-color:var(--red)}
+.filter-bar select option{background:#151515;color:#fff}
 .filter-bar .btn-export{padding:11px 15px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:#fff;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .filter-bar .btn-export:hover{border-color:rgba(255,255,255,.3)}
 .filter-bar .btn-export svg{width:13px;height:13px}
@@ -409,8 +410,12 @@ button{font-family:inherit}
 
 /* ===================== Grille d'instruments ===================== */
 .inst-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;max-height:560px;overflow-y:auto;padding-right:4px}
-.inst-card{border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--border);overflow:hidden;transition:border-color .2s ease}
+.inst-card{position:relative;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--border);overflow:hidden;transition:border-color .2s ease,opacity .2s ease,box-shadow .2s ease}
 .inst-card:hover{border-color:rgba(255,255,255,.26)}
+.inst-card.dragging{opacity:.4}
+.inst-card.drag-over{border-color:var(--red);box-shadow:0 0 0 2px rgba(225,27,34,.3)}
+.inst-card .ic-drag{position:absolute;top:8px;right:8px;z-index:2;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(10,12,18,.55);color:rgba(255,255,255,.75);font-size:11px;cursor:grab;backdrop-filter:blur(4px)}
+.inst-card .ic-drag:active{cursor:grabbing}
 .inst-card .ic-th{height:110px;background-size:cover;background-position:center;background-color:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:20px}
 .inst-card .ic-body{padding:12px 13px}
 .inst-card .ic-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
