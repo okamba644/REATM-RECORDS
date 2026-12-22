@@ -407,7 +407,7 @@ html[data-theme="dark"] .st-cta .btn-acc{background:#111;color:#fff}
 </footer>
 
 <button class="fab" id="fab" aria-label="Revenir en haut"><i class="fas fa-arrow-up"></i></button>
-<script src="../js/reatm.js?v=80"></script>
+<script src="../js/reatm.js?v=81"></script>
 
 </body>
 </html>
