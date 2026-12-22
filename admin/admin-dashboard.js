@@ -381,11 +381,13 @@
     list.innerHTML = '';
     if (!filtered.length) { list.innerHTML = '<div class="cat-loading">Aucun instrument ne correspond.</div>'; return; }
     filtered.forEach(function (it) {
-      var card = document.createElement('div'); card.className = 'inst-card';
+      var card = document.createElement('div'); card.className = 'inst-card'; card.draggable = true;
+      card.dataset.id = it.id;
       var vignette = it.photos && it.photos[0]
         ? '<div class="ic-th" style="background-image:url(\'../' + it.photos[0] + '\')"></div>'
         : '<div class="ic-th"><i class="fas fa-music"></i></div>';
       card.innerHTML = vignette +
+        '<span class="ic-drag" title="Glisser pour réordonner" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span>' +
         '<div class="ic-body"><div class="ic-top"><span class="ic-nom"></span></div><span class="ic-cat"></span>' +
         '<div class="ic-foot"><span class="ic-tag"></span><span class="ic-etat"></span></div>' +
         '<div class="ic-foot" style="margin-top:10px"><span class="acts2"></span></div></div>';
@@ -403,8 +405,57 @@
       card.querySelector('.acts2 .del').addEventListener('click', function (e) {
         armerConfirmation(e.currentTarget, function () { card.classList.add('is-busy'); return supprimerFiche(it); });
       });
+      card.addEventListener('dragstart', function (e) {
+        instDragId = it.id;
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      card.addEventListener('dragend', function () {
+        card.classList.remove('dragging');
+        document.querySelectorAll('.inst-card.drag-over').forEach(function (c) { c.classList.remove('drag-over'); });
+      });
+      card.addEventListener('dragover', function (e) {
+        if (instDragId == null || instDragId === it.id) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        card.classList.add('drag-over');
+      });
+      card.addEventListener('dragleave', function () { card.classList.remove('drag-over'); });
+      card.addEventListener('drop', function (e) {
+        e.preventDefault();
+        card.classList.remove('drag-over');
+        if (instDragId == null || instDragId === it.id) return;
+        deplacerInstrument(instDragId, it.id);
+        instDragId = null;
+      });
       list.appendChild(card);
     });
+  }
+
+  var instDragId = null;
+
+  function deplacerInstrument(idDeplace, idCible) {
+    var fromIdx = instItemsAll.findIndex(function (x) { return x.id === idDeplace; });
+    var toIdx = instItemsAll.findIndex(function (x) { return x.id === idCible; });
+    if (fromIdx === -1 || toIdx === -1) return;
+    if (instItemsAll[fromIdx].section !== instItemsAll[toIdx].section) {
+      toast('err', 'Impossible de mélanger achat et location.');
+      return;
+    }
+    var moved = instItemsAll.splice(fromIdx, 1)[0];
+    var newToIdx = instItemsAll.findIndex(function (x) { return x.id === idCible; });
+    instItemsAll.splice(newToIdx, 0, moved);
+    renderInstGrid();
+
+    var section = moved.section;
+    var ids = instItemsAll.filter(function (x) { return x.section === section; }).map(function (x) { return x.id; });
+    var fd = new FormData();
+    fd.append('action', 'reorder');
+    fd.append('ids', JSON.stringify(ids));
+    fetch('../api/store_items.php', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j.error) throw new Error(j.error); })
+      .catch(function (e) { toast('err', e.message || 'Échec de la réorganisation.'); loadCatalogue(); });
   }
 
   function updateInstStats() {
