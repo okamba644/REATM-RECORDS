@@ -225,5 +225,17 @@ if ($fmCount === 0) {
   $done[] = "formation_media_modules existait déjà ($fmCount module(s)).";
 }
 
+// Store : photo de couverture propre à chaque fiche, distincte des « vraies »
+// photos (affichées au clic). Optionnelle : NULL si l'admin n'en choisit pas.
+if (!column_exists($pdo, $driver, 'store_items', 'couverture')) {
+  $sql = $driver === 'sqlite'
+    ? "ALTER TABLE store_items ADD COLUMN couverture TEXT DEFAULT NULL"
+    : "ALTER TABLE store_items ADD COLUMN couverture VARCHAR(255) DEFAULT NULL";
+  $pdo->exec($sql);
+  $done[] = 'store_items.couverture ajoutée.';
+} else {
+  $done[] = 'store_items.couverture existait déjà.';
+}
+
 header('Content-Type: text/plain; charset=utf-8');
 echo "Migration v2 terminée :\n- " . implode("\n- ", $done) . "\n";
