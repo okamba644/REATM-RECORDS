@@ -140,7 +140,7 @@ function bk_card(array $d, int $delai): string {
 .bk:hover{transform:translateY(-8px);border-color:#97d6df;box-shadow:0 24px 50px rgba(151,214,223,.14)}
 .bk[hidden]{display:none}
 /* la vignette montre la vraie première page : on sait ce qu'on télécharge */
-.bk-vue{display:block;position:relative;background:#F2F5F9;border-bottom:1px solid #E6EAF0;overflow:hidden;aspect-ratio:4/5}
+.bk-vue{display:block;position:relative;background:#F2F5F9;border-bottom:1px solid #E6EAF0;overflow:hidden;aspect-ratio:520/353}
 .bk-vue img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .7s cubic-bezier(.16,1,.3,1)}
 .bk:hover .bk-vue img{transform:scale(1.035)}
 .bk-vue::after{
