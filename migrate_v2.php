@@ -237,5 +237,15 @@ if (!column_exists($pdo, $driver, 'store_items', 'couverture')) {
   $done[] = 'store_items.couverture existait déjà.';
 }
 
+// Store : compteur de vues réelles (clics), affiché à la place de l'ancien
+// badge qui comptait en fait le nombre de photos.
+if (!column_exists($pdo, $driver, 'store_items', 'vues')) {
+  $pdo->exec("ALTER TABLE store_items ADD COLUMN vues INT DEFAULT 0");
+  $pdo->exec("UPDATE store_items SET vues=0 WHERE vues IS NULL");
+  $done[] = 'store_items.vues ajoutée.';
+} else {
+  $done[] = 'store_items.vues existait déjà.';
+}
+
 header('Content-Type: text/plain; charset=utf-8');
 echo "Migration v2 terminée :\n- " . implode("\n- ", $done) . "\n";

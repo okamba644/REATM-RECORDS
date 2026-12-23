@@ -31,6 +31,16 @@ if ($action === 'list') {
   exit;
 }
 
+// déclenché par un clic public sur une fiche (voir store/index.php) : pas
+// d'authentification, comme pour "list" — c'est un simple compteur de clics.
+if ($action === 'incrementer_vue') {
+  $id = (int)($_POST['id'] ?? 0);
+  if (!$id) { http_response_code(400); echo json_encode(['error' => 'id manquant.']); exit; }
+  $pdo->prepare('UPDATE store_items SET vues = vues + 1 WHERE id=?')->execute([$id]);
+  echo json_encode(['ok' => true]);
+  exit;
+}
+
 // tout le reste nécessite d'être connecté
 auth_require();
 
