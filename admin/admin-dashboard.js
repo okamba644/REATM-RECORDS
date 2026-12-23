@@ -290,6 +290,7 @@
     document.querySelectorAll('#instSeg button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-val') === 'achat'); });
     instSection = 'achat';
     document.getElementById('instEtat').value = 'disponible';
+    document.getElementById('instAffichageEntier').checked = false;
   }
 
   document.getElementById('instCancelEdit').addEventListener('click', resetInstForm);
@@ -308,6 +309,7 @@
     fd.append('categorie', document.getElementById('instCat').value.trim());
     fd.append('reference', document.getElementById('instRef').value.trim());
     fd.append('etat', document.getElementById('instEtat').value);
+    fd.append('affichage_entier', document.getElementById('instAffichageEntier').checked ? '1' : '0');
     if (instRemovePhotoIds.length) fd.append('remove_photo_ids', JSON.stringify(instRemovePhotoIds));
     instDrop.getFiles().forEach(function (f) { fd.append('photos[]', f); });
     var couvFile = instCouvDrop.getFiles()[0];
@@ -340,6 +342,7 @@
     document.getElementById('instCat').value = item.categorie;
     document.getElementById('instRef').value = item.reference;
     document.getElementById('instEtat').value = item.etat || 'disponible';
+    document.getElementById('instAffichageEntier').checked = !!(item.affichage_entier && item.affichage_entier != '0');
     document.querySelectorAll('#instSeg button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-val') === item.section); });
     instSection = item.section;
     instDrop.reset();
