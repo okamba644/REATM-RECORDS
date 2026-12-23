@@ -29,7 +29,8 @@ function store_card(array $item, int $index): string {
   $couverture = $item['couverture'] ?: ($photos[0] ?? null);
   $firstImg = $couverture ? htmlspecialchars('../' . $couverture, ENT_QUOTES, 'UTF-8') : '';
   $n = count($photos);
-  $vuesLabel = $n . ' vue' . ($n > 1 ? 's' : '');
+  $nbVues = (int)($item['vues'] ?? 0);
+  $vuesLabel = $nbVues . ' vue' . ($nbVues > 1 ? 's' : '');
   $imClass = $item['affichage_entier'] ? 'im im--entier' : 'im';
   $delay = ($index % 3) * 70;
 
@@ -45,7 +46,7 @@ function store_card(array $item, int $index): string {
     $a2label = 'Demander un devis';
   }
 
-  return '<article class="reveal" style="--d:' . $delay . 'ms"><button class="shot" type="button" data-nom="' . $nom . '" data-vues="' . $vuesAttr . '" aria-label="Voir les ' . $n . ' vues de ' . $nom . '">'
+  return '<article class="reveal" style="--d:' . $delay . 'ms"><button class="shot" type="button" data-id="' . (int)$item['id'] . '" data-nom="' . $nom . '" data-vues="' . $vuesAttr . '" aria-label="Voir les ' . $n . ' photos de ' . $nom . '">'
     . '<div class="' . $imClass . '" style="background-image:url(\'' . $firstImg . '\')"></div>'
     . '<span class="avail">Disponible</span><span class="vues-n">' . $vuesLabel . '</span></button>'
     . '<div class="body"><span class="cat">' . $cat . '</span><h3>' . $nom . '</h3><div class="ref">' . $ref . '</div>'
@@ -409,6 +410,24 @@ html[data-theme="dark"] .st-cta .btn-acc{background:#111;color:#fff}
 
 <button class="fab" id="fab" aria-label="Revenir en haut"><i class="fas fa-arrow-up"></i></button>
 <script src="../js/reatm.js?v=81"></script>
+<script>
+/* ---------- Compteur de vues : un clic sur une fiche compte pour une vue ---------- */
+(function(){
+  document.querySelectorAll('.shot[data-id]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var fd = new FormData();
+      fd.append('action', 'incrementer_vue');
+      fd.append('id', btn.getAttribute('data-id'));
+      fetch('../api/store_items.php', { method: 'POST', body: fd }).catch(function(){});
+      var compteur = btn.querySelector('.vues-n');
+      if (compteur) {
+        var n = (parseInt(compteur.textContent, 10) || 0) + 1;
+        compteur.textContent = n + ' vue' + (n > 1 ? 's' : '');
+      }
+    });
+  });
+})();
+</script>
 
 </body>
 </html>
