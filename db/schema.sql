@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS store_items (
   reference VARCHAR(120) DEFAULT '',
   affichage_entier TINYINT(1) DEFAULT 0,
   etat ENUM('disponible','reserve','maintenance') DEFAULT 'disponible',
+  couverture VARCHAR(255) DEFAULT NULL,
   ordre INT DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP

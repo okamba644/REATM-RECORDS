@@ -203,6 +203,7 @@
   }
 
   var instDrop = wireDrop('instDrop', 'instFiles', 'instPreviews', true);
+  var instCouvDrop = wireDrop('instCouvDrop', 'instCouvFile', 'instCouvPreview', false);
   var evtDrop = wireDrop('evtDrop', 'evtFiles', 'evtPreviews', false, function () { updateEvtPreview(); });
   var galDrop = wireDrop('galDrop', 'galFiles', 'galPreviews', true);
   var bkPdfDrop = wireDrop('bkPdfDrop', 'bkPdfFile', 'bkPdfPreview', false, null, /^application\/pdf$/);
@@ -271,14 +272,18 @@
   // ===================== formulaire Instruments =====================
   var instEditId = null;
   var instRemovePhotoIds = [];
+  var instRemoveCouverture = false;
   var instItemsAll = [];
 
   function resetInstForm() {
     document.getElementById('instForm').reset();
     instEditId = null;
     instRemovePhotoIds = [];
+    instRemoveCouverture = false;
     instDrop.reset();
+    instCouvDrop.reset();
     renderExistingChips('instExisting', [], function () {});
+    renderExistingChips('instCouvExisting', [], function () {});
     document.getElementById('instEditBanner').hidden = true;
     document.getElementById('instTitle').textContent = 'Ajouter un instrument';
     document.getElementById('instSubmitLabel').textContent = 'Publier sur le site';
@@ -305,6 +310,9 @@
     fd.append('etat', document.getElementById('instEtat').value);
     if (instRemovePhotoIds.length) fd.append('remove_photo_ids', JSON.stringify(instRemovePhotoIds));
     instDrop.getFiles().forEach(function (f) { fd.append('photos[]', f); });
+    var couvFile = instCouvDrop.getFiles()[0];
+    if (couvFile) fd.append('couverture', couvFile);
+    else if (instRemoveCouverture) fd.append('remove_couverture', '1');
 
     btn.classList.add('is-loading'); btn.disabled = true;
     fetch('../api/store_items.php', { method: 'POST', body: fd })
@@ -323,6 +331,7 @@
   function entrerEditionFiche(item) {
     instEditId = item.id;
     instRemovePhotoIds = [];
+    instRemoveCouverture = false;
     document.getElementById('instEditBanner').hidden = false;
     document.getElementById('instEditNom').textContent = item.nom;
     document.getElementById('instTitle').textContent = 'Modifier un instrument';
@@ -334,9 +343,13 @@
     document.querySelectorAll('#instSeg button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-val') === item.section); });
     instSection = item.section;
     instDrop.reset();
+    instCouvDrop.reset();
     renderExistingChips('instExisting', item.photos, function (removedPath) {
       var idx = item.photos.indexOf(removedPath);
       if (item.photo_ids && item.photo_ids[idx] != null) instRemovePhotoIds.push(item.photo_ids[idx]);
+    });
+    renderExistingChips('instCouvExisting', item.couverture ? [item.couverture] : [], function () {
+      instRemoveCouverture = true;
     });
     document.getElementById('instForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -383,8 +396,9 @@
     filtered.forEach(function (it) {
       var card = document.createElement('div'); card.className = 'inst-card'; card.draggable = true;
       card.dataset.id = it.id;
-      var vignette = it.photos && it.photos[0]
-        ? '<div class="ic-th" style="background-image:url(\'../' + it.photos[0] + '\')"></div>'
+      var couvAffichee = it.couverture || (it.photos && it.photos[0]);
+      var vignette = couvAffichee
+        ? '<div class="ic-th" style="background-image:url(\'../' + couvAffichee + '\')"></div>'
         : '<div class="ic-th"><i class="fas fa-music"></i></div>';
       card.innerHTML = vignette +
         '<span class="ic-drag" title="Glisser pour réordonner" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span>' +

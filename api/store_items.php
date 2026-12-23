@@ -64,6 +64,24 @@ if ($action === 'create' || $action === 'update') {
     $stmt->execute([$section, $nom, $categorie, $reference, $affichageEntier, $etat, $id]);
   }
 
+  // photo de couverture (optionnelle, distincte des « vraies » photos ci-dessous)
+  if (!empty($_FILES['couverture']['tmp_name'])) {
+    $nouvelleCouverture = reatm_save_upload($_FILES['couverture'], 'store-couverture-' . $id);
+    if ($nouvelleCouverture) {
+      $stmt = $pdo->prepare('SELECT couverture FROM store_items WHERE id=?');
+      $stmt->execute([$id]);
+      $ancienneCouverture = $stmt->fetchColumn();
+      if ($ancienneCouverture) reatm_delete_upload($ancienneCouverture);
+      $pdo->prepare('UPDATE store_items SET couverture=? WHERE id=?')->execute([$nouvelleCouverture, $id]);
+    }
+  } elseif (!empty($_POST['remove_couverture'])) {
+    $stmt = $pdo->prepare('SELECT couverture FROM store_items WHERE id=?');
+    $stmt->execute([$id]);
+    $ancienneCouverture = $stmt->fetchColumn();
+    if ($ancienneCouverture) reatm_delete_upload($ancienneCouverture);
+    $pdo->prepare('UPDATE store_items SET couverture=NULL WHERE id=?')->execute([$id]);
+  }
+
   // suppression de photos existantes demandées
   if (!empty($_POST['remove_photo_ids'])) {
     $removeIds = array_map('intval', json_decode($_POST['remove_photo_ids'], true) ?: []);
@@ -111,6 +129,10 @@ if ($action === 'create' || $action === 'update') {
 if ($action === 'delete') {
   $id = (int)($_POST['id'] ?? 0);
   if (!$id) { http_response_code(400); echo json_encode(['error' => 'id manquant.']); exit; }
+  $stmt = $pdo->prepare('SELECT couverture FROM store_items WHERE id=?');
+  $stmt->execute([$id]);
+  $couverture = $stmt->fetchColumn();
+  if ($couverture) reatm_delete_upload($couverture);
   $stmt = $pdo->prepare('SELECT chemin FROM store_item_photos WHERE store_item_id=?');
   $stmt->execute([$id]);
   foreach ($stmt->fetchAll() as $row) reatm_delete_upload($row['chemin']);

@@ -152,7 +152,18 @@
                 </div>
 
                 <div class="form-row">
-                  <label>Photos — la première est la vignette</label>
+                  <label>Photo de couverture — optionnelle, affichée sur la carte du site</label>
+                  <div class="existing-photos" id="instCouvExisting"></div>
+                  <div class="drop" id="instCouvDrop">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    <p><b>Cliquez</b> ou déposez une image ici</p>
+                    <input type="file" id="instCouvFile" accept="image/*"/>
+                  </div>
+                  <div class="previews" id="instCouvPreview"></div>
+                </div>
+
+                <div class="form-row">
+                  <label>Photos réelles — visibles en cliquant sur la fiche, sans couverture elles servent aussi de vignette</label>
                   <div class="existing-photos" id="instExisting"></div>
                   <div class="drop" id="instDrop">
                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -621,6 +632,6 @@
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="admin-dashboard.js?v=13"></script>
+<script src="admin-dashboard.js?v=14"></script>
 </body>
 </html>

@@ -26,7 +26,8 @@ function store_card(array $item, int $index): string {
   $ref = htmlspecialchars($item['reference'], ENT_QUOTES, 'UTF-8');
   $photos = $item['photos'];
   $vuesAttr = htmlspecialchars(implode('|', array_map(fn($p) => '../' . $p, $photos)), ENT_QUOTES, 'UTF-8');
-  $firstImg = $photos ? htmlspecialchars('../' . $photos[0], ENT_QUOTES, 'UTF-8') : '';
+  $couverture = $item['couverture'] ?: ($photos[0] ?? null);
+  $firstImg = $couverture ? htmlspecialchars('../' . $couverture, ENT_QUOTES, 'UTF-8') : '';
   $n = count($photos);
   $vuesLabel = $n . ' vue' . ($n > 1 ? 's' : '');
   $imClass = $item['affichage_entier'] ? 'im im--entier' : 'im';
