@@ -169,8 +169,11 @@ html[data-theme="dark"] .prod article:hover{box-shadow:0 22px 46px rgba(0,0,0,.6
   padding:6px 11px;border-radius:6px;background:rgba(255,255,255,.94);color:#050505;
 }
 .prod .avail.soon{background:#111;color:#fff}
-/* photo détourée sur fond blanc : on la montre entière au lieu de la rogner */
-.prod .im--entier{background-size:contain;background-repeat:no-repeat;background-color:#fff}
+/* photo détourée sur fond blanc : on la montre entière au lieu de la rogner.
+   Même spécificité que « .prod .shot .im » juste au-dessus (3 classes) : sans
+   ça, le background-size:cover de cette règle gagnait toujours, quel que soit
+   l'ordre d'écriture, et la case « afficher en entier » restait sans effet. */
+.prod .shot .im--entier{background-size:contain;background-repeat:no-repeat;background-color:#fff}
 .prod .body{padding:18px 18px 20px;display:flex;flex-direction:column;flex:1}
 .prod .cat{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
 .prod h3{font-size:15.5px;font-weight:700;line-height:1.35;margin-bottom:6px}
