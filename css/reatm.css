@@ -937,7 +937,7 @@ footer .wrap{position:relative;z-index:2}
 body{--acc:#e11b22;--acc-img:#FF4A50;--glow:rgba(225,27,34,.24)}
 body[data-entity]{--acc:#111111;--acc-img:#ffffff;--glow:rgba(0,0,0,.18)}
 body[data-entity="studio"]{--acc:#e11b22;--acc-img:#FF4A50;--glow:rgba(225,27,34,.26)}
-body[data-entity="academy"]{--acc:#97d6df;--acc-img:#97d6df;--glow:rgba(151,214,223,.32)}
+body[data-entity="academy"]{--acc:#487A82;--acc-img:#487A82;--glow:rgba(72,122,130,.32)}
 body[data-entity="production"]{--acc:#FACC15;--acc-img:#FACC15;--glow:rgba(250,204,21,.34)}
 body[data-entity="store"]{--acc:#111111;--acc-img:#ffffff;--glow:rgba(17,17,17,.14)}
 body[data-entity="events"]{--acc:#FFE3B8;--acc-img:#FFE3B8;--glow:rgba(255,205,140,.34)}
@@ -1256,9 +1256,9 @@ html.tx-ready .veil-in{transform:translateY(-101%);opacity:0}
    l'accent rouge et jaune de la maison.
    ========================================================= */
 body[data-entity="academy"] .f-tinted{
-  --facc:#97d6df;--facc-2:#97d6df;
-  --facc-soft:rgba(151,214,223,.16);--facc-line:rgba(151,214,223,.34);
-  --faura-1:rgba(151,214,223,.30);--faura-2:rgba(151,214,223,.20);
+  --facc:#487A82;--facc-2:#487A82;
+  --facc-soft:rgba(72,122,130,.16);--facc-line:rgba(72,122,130,.34);
+  --faura-1:rgba(72,122,130,.30);--faura-2:rgba(72,122,130,.20);
 }
 body[data-entity="production"] .f-tinted{
   --facc:#FACC15;--facc-2:#FDE047;
@@ -1336,8 +1336,8 @@ html[data-theme="dark"] body[data-entity="maison"]{--logo-ink:#ffffff}
 body[data-entity="studio"]{--logo-ink:#e11b22}
 html[data-theme="dark"] body[data-entity="studio"]{--logo-ink:#FF4A50}
 /* le logo de l'Académie est vert-bleu : le logotype le suit */
-body[data-entity="academy"]{--logo-ink:#97D6DF}
-html[data-theme="dark"] body[data-entity="academy"]{--logo-ink:#97D6DF}
+body[data-entity="academy"]{--logo-ink:#487A82}
+html[data-theme="dark"] body[data-entity="academy"]{--logo-ink:#487A82}
 /* le jaune du pôle Prod disparaît sur un en-tête blanc : on l'assombrit
    juste assez pour le lire, sans quitter la famille ambrée */
 body[data-entity="production"]{--logo-ink:#CA8A04}
