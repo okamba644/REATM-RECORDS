@@ -305,6 +305,7 @@
     }
     function ouvre(d){
       vues=d.getAttribute('data-vues').split('|').filter(Boolean);
+      if(!vues.length)return; /* aucune vraie photo (juste une couverture) : rien à montrer */
       nom=d.getAttribute('data-nom')||'';
       titre.textContent=nom;
       mini.innerHTML='';
