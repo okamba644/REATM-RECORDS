@@ -20,6 +20,11 @@ function reatm_wa(string $message): string {
   return 'https://wa.me/212651475341?text=' . rawurlencode($message);
 }
 
+/* partage ouvert : pas de numéro précis, la personne choisit à qui l'envoyer */
+function reatm_wa_partage(string $message): string {
+  return 'https://wa.me/?text=' . rawurlencode($message);
+}
+
 function store_card(array $item, int $index): string {
   $nom = htmlspecialchars($item['nom'], ENT_QUOTES, 'UTF-8');
   $cat = htmlspecialchars($item['categorie'], ENT_QUOTES, 'UTF-8');
@@ -29,8 +34,10 @@ function store_card(array $item, int $index): string {
   $couverture = $item['couverture'] ?: ($photos[0] ?? null);
   $firstImg = $couverture ? htmlspecialchars('../' . $couverture, ENT_QUOTES, 'UTF-8') : '';
   $n = count($photos);
-  $imClass = $item['affichage_entier'] ? 'im im--entier' : 'im';
   $delay = ($index % 3) * 70;
+  $idItem = (int)$item['id'];
+  $lien = 'https://reatmrecords.com/store/#produit-' . $idItem;
+  $waPartageHref = htmlspecialchars(reatm_wa_partage("Regarde ça sur REATM Store : {$item['nom']}\n{$lien}"), ENT_QUOTES, 'UTF-8');
 
   if ($item['section'] === 'achat') {
     $a1href = reatm_wa("Bonjour REATM Store, je suis intéressé(e) par : {$item['nom']} (en vente). Est-il encore disponible ?");
@@ -44,9 +51,10 @@ function store_card(array $item, int $index): string {
     $a2label = 'Demander un devis';
   }
 
-  return '<article class="reveal" style="--d:' . $delay . 'ms"><button class="shot" type="button" data-id="' . (int)$item['id'] . '" data-nom="' . $nom . '" data-vues="' . $vuesAttr . '" aria-label="Voir les ' . $n . ' photos de ' . $nom . '">'
-    . '<div class="' . $imClass . '" style="background-image:url(\'' . $firstImg . '\')"></div>'
+  return '<article class="reveal" id="produit-' . $idItem . '" style="--d:' . $delay . 'ms"><div class="shot-wrap"><button class="shot" type="button" data-id="' . $idItem . '" data-nom="' . $nom . '" data-vues="' . $vuesAttr . '" aria-label="Voir les ' . $n . ' photos de ' . $nom . '">'
+    . '<img class="im" src="' . $firstImg . '" alt="' . $nom . '" loading="lazy"/>'
     . '<span class="avail">Disponible</span></button>'
+    . '<a class="wa-share" href="' . $waPartageHref . '" target="_blank" rel="noopener" aria-label="Partager ' . $nom . ' sur WhatsApp"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg></a></div>'
     . '<div class="body"><span class="cat">' . $cat . '</span><h3>' . $nom . '</h3><div class="ref">' . $ref . '</div>'
     . '<div class="acts"><a href="' . htmlspecialchars($a1href, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">' . $a1label . '</a>'
     . '<a href="' . htmlspecialchars($a2href, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">' . $a2label . '</a></div></div></article>';
@@ -157,9 +165,12 @@ html[data-theme="dark"] .rc-pas .btn-acc{background:#fff;color:#050505}
 }
 .prod article:hover{transform:translateY(-8px);border-color:var(--text);box-shadow:0 22px 46px rgba(0,0,0,.1)}
 html[data-theme="dark"] .prod article:hover{box-shadow:0 22px 46px rgba(0,0,0,.6)}
-.prod .shot{position:relative;height:170px;overflow:hidden;background:var(--bg-alt);
+/* la photo garde ses proportions naturelles : la carte s'adapte à elle,
+   jamais l'inverse, pour qu'on voie toujours le contenu en entier */
+.prod .shot-wrap{position:relative}
+.prod .shot{position:relative;overflow:hidden;background:var(--bg-alt);
   display:block;width:100%;padding:0;border:0;font:inherit;color:inherit;text-align:left}
-.prod .shot .im{position:absolute;inset:0;background-size:cover;background-position:center;
+.prod .shot .im{display:block;width:100%;height:auto;
   transition:transform .9s cubic-bezier(.16,1,.3,1)}
 .prod article:hover .shot .im{transform:scale(1.09) rotate(-1.2deg)}
 .prod .avail{
@@ -167,11 +178,13 @@ html[data-theme="dark"] .prod article:hover{box-shadow:0 22px 46px rgba(0,0,0,.6
   padding:6px 11px;border-radius:6px;background:rgba(255,255,255,.94);color:#050505;
 }
 .prod .avail.soon{background:#111;color:#fff}
-/* photo détourée sur fond blanc : on la montre entière au lieu de la rogner.
-   Même spécificité que « .prod .shot .im » juste au-dessus (3 classes) : sans
-   ça, le background-size:cover de cette règle gagnait toujours, quel que soit
-   l'ordre d'écriture, et la case « afficher en entier » restait sans effet. */
-.prod .shot .im--entier{background-size:contain;background-repeat:no-repeat;background-color:#fff}
+.prod .wa-share{
+  position:absolute;right:12px;top:12px;z-index:2;width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;background:#25D366;
+  box-shadow:0 4px 10px rgba(0,0,0,.25);transition:transform .25s ease;
+}
+.prod .wa-share:hover{transform:scale(1.1)}
+.prod .wa-share svg{width:16px;height:16px;fill:#fff}
 .prod .body{padding:18px 18px 20px;display:flex;flex-direction:column;flex:1}
 .prod .cat{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
 .prod h3{font-size:15.5px;font-weight:700;line-height:1.35;margin-bottom:6px}

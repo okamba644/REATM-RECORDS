@@ -34,8 +34,8 @@ function fm_module(array $m, int $delai): string {
 <meta name="twitter:description" content="La formation média de REATM Academy : Canva, Photoshop, CapCut et traitement photo, pour habiller et montrer ses projets musicaux."/>
 <meta name="twitter:image" content="https://reatmrecords.com/assets/logo.png"/>
 <title>Formation média | REATM Academy</title>
-<link rel="icon" href="../assets/icon-academy-192.png"/>
-<link rel="apple-touch-icon" href="../assets/icon-academy-180.png"/>
+<link rel="icon" href="../assets/icon-academy-192.png?v=2"/>
+<link rel="apple-touch-icon" href="../assets/icon-academy-180.png?v=2"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
