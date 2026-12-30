@@ -29,8 +29,6 @@ function store_card(array $item, int $index): string {
   $couverture = $item['couverture'] ?: ($photos[0] ?? null);
   $firstImg = $couverture ? htmlspecialchars('../' . $couverture, ENT_QUOTES, 'UTF-8') : '';
   $n = count($photos);
-  $nbVues = (int)($item['vues'] ?? 0);
-  $vuesLabel = $nbVues . ' vue' . ($nbVues > 1 ? 's' : '');
   $imClass = $item['affichage_entier'] ? 'im im--entier' : 'im';
   $delay = ($index % 3) * 70;
 
@@ -48,7 +46,7 @@ function store_card(array $item, int $index): string {
 
   return '<article class="reveal" style="--d:' . $delay . 'ms"><button class="shot" type="button" data-id="' . (int)$item['id'] . '" data-nom="' . $nom . '" data-vues="' . $vuesAttr . '" aria-label="Voir les ' . $n . ' photos de ' . $nom . '">'
     . '<div class="' . $imClass . '" style="background-image:url(\'' . $firstImg . '\')"></div>'
-    . '<span class="avail">Disponible</span><span class="vues-n">' . $vuesLabel . '</span></button>'
+    . '<span class="avail">Disponible</span></button>'
     . '<div class="body"><span class="cat">' . $cat . '</span><h3>' . $nom . '</h3><div class="ref">' . $ref . '</div>'
     . '<div class="acts"><a href="' . htmlspecialchars($a1href, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">' . $a1label . '</a>'
     . '<a href="' . htmlspecialchars($a2href, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">' . $a2label . '</a></div></div></article>';
