@@ -1368,7 +1368,7 @@ body[data-entity]:not([data-entity="maison"]) .brand-mark{
   box-shadow:0 2px 12px rgba(0,0,0,.16);
 }
 body[data-entity="studio"] .brand-mark{background-image:url('../assets/mark-studio.jpg')}
-body[data-entity="academy"] .brand-mark{background-image:url('../assets/mark-academy.jpg')}
+body[data-entity="academy"] .brand-mark{background-image:url('../assets/mark-academy.jpg?v=2')}
 body[data-entity="production"] .brand-mark{background-image:url('../assets/mark-production.jpg')}
 body[data-entity="store"] .brand-mark{background-image:url('../assets/mark-store.jpg')}
 body[data-entity="events"] .brand-mark{background-image:url('../assets/mark-events.jpg')}
